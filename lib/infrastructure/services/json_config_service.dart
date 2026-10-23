@@ -508,6 +508,28 @@ class JsonConfigService extends ConfigProvider {
   set useNativeScreenOff(bool value) {
     _config['use_native_screen_off'] = value;
   }
+
+  @override
+  int get nightTapWakeMinutes {
+    final value = _config['night_tap_wake_minutes'];
+    return value is int ? value : 60;
+  }
+
+  @override
+  set nightTapWakeMinutes(int value) {
+    _config['night_tap_wake_minutes'] = value;
+  }
+
+  @override
+  int get settingsLevel {
+    final value = _config['settings_level'];
+    return value is int ? value.clamp(1, 3) : 3;
+  }
+
+  @override
+  set settingsLevel(int value) {
+    _config['settings_level'] = value.clamp(1, 3);
+  }
   
   // Custom photo directory (for "local folder" mode)
   @override

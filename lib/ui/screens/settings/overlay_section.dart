@@ -116,21 +116,29 @@ class OverlaySection extends StatelessWidget {
 
         if (showClock) ...[
           const SizedBox(height: 8),
-          buildSizeSelector(clockSize, onClockSizeChanged),
-          const SizedBox(height: 8),
-          buildPositionSelector(clockPosition, onClockPositionChanged),
-          const SizedBox(height: 8),
-          _buildClockFormatSelector(context),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            title: Text(l10n.enhancedTextContrast),
-            subtitle: Text(l10n.enhancedTextContrastSubtitle),
-            secondary: const Icon(Icons.format_color_text),
-            value: clockUseEnhancedContrast,
-            onChanged: onClockUseEnhancedContrastChanged,
+          SettingsEntry(
+            level: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                buildSizeSelector(clockSize, onClockSizeChanged),
+                const SizedBox(height: 8),
+                buildPositionSelector(clockPosition, onClockPositionChanged),
+                const SizedBox(height: 8),
+                _buildClockFormatSelector(context),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  title: Text(l10n.enhancedTextContrast),
+                  subtitle: Text(l10n.enhancedTextContrastSubtitle),
+                  secondary: const Icon(Icons.format_color_text),
+                  value: clockUseEnhancedContrast,
+                  onChanged: onClockUseEnhancedContrastChanged,
+                ),
+                const SizedBox(height: 8),
+                buildColorSelector(clockColor, onClockColorChanged, l10n.textColorClock),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          buildColorSelector(clockColor, onClockColorChanged, l10n.textColorClock),
         ],
 
         const SizedBox(height: 24),
@@ -151,43 +159,51 @@ class OverlaySection extends StatelessWidget {
 
         if (showPhotoInfo) ...[
           const SizedBox(height: 8),
-          buildPositionSelector(photoInfoPosition, onPhotoInfoPositionChanged),
-          const SizedBox(height: 8),
-          buildSizeSelector(photoInfoSize, onPhotoInfoSizeChanged),
-          const SizedBox(height: 16),
-          SwitchListTile(
-            title: Text(l10n.useScriptFont),
-            subtitle: Text(l10n.useScriptFontSubtitle),
-            secondary: const Icon(Icons.font_download),
-            value: useScriptFontForMetadata,
-            onChanged: onUseScriptFontForMetadataChanged,
-          ),
-          const SizedBox(height: 16),
-          SwitchListTile(
-            title: Text(l10n.enhancedTextContrast),
-            subtitle: Text(l10n.enhancedTextContrastSubtitle),
-            secondary: const Icon(Icons.format_color_text),
-            value: photoInfoUseEnhancedContrast,
-            onChanged: onPhotoInfoUseEnhancedContrastChanged,
-          ),
-          const SizedBox(height: 8),
-          buildColorSelector(photoInfoColor, onPhotoInfoColorChanged, l10n.textColorPhotoInfo),
-          const SizedBox(height: 16),
-          SwitchListTile(
-            title: Text(l10n.resolveLocationNames),
-            subtitle: Text(l10n.resolveLocationNamesSubtitle),
-            secondary: const Icon(Icons.location_on),
-            value: geocodingEnabled,
-            onChanged: onGeocodingEnabledChanged,
-          ),
-          if (geocodingEnabled)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Text(
-                l10n.nominatimHint,
-                style: const TextStyle(fontSize: 12, color: Colors.grey),
-              ),
+          SettingsEntry(
+            level: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                buildPositionSelector(photoInfoPosition, onPhotoInfoPositionChanged),
+                const SizedBox(height: 8),
+                buildSizeSelector(photoInfoSize, onPhotoInfoSizeChanged),
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  title: Text(l10n.useScriptFont),
+                  subtitle: Text(l10n.useScriptFontSubtitle),
+                  secondary: const Icon(Icons.font_download),
+                  value: useScriptFontForMetadata,
+                  onChanged: onUseScriptFontForMetadataChanged,
+                ),
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  title: Text(l10n.enhancedTextContrast),
+                  subtitle: Text(l10n.enhancedTextContrastSubtitle),
+                  secondary: const Icon(Icons.format_color_text),
+                  value: photoInfoUseEnhancedContrast,
+                  onChanged: onPhotoInfoUseEnhancedContrastChanged,
+                ),
+                const SizedBox(height: 8),
+                buildColorSelector(photoInfoColor, onPhotoInfoColorChanged, l10n.textColorPhotoInfo),
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  title: Text(l10n.resolveLocationNames),
+                  subtitle: Text(l10n.resolveLocationNamesSubtitle),
+                  secondary: const Icon(Icons.location_on),
+                  value: geocodingEnabled,
+                  onChanged: onGeocodingEnabledChanged,
+                ),
+                if (geocodingEnabled)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: Text(
+                      l10n.nominatimHint,
+                      style: const TextStyle(fontSize: 12, color: Colors.grey),
+                    ),
+                  ),
+              ],
             ),
+          ),
         ],
 
         const SizedBox(height: 24),
@@ -236,19 +252,27 @@ class OverlaySection extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 8),
-          buildPositionSelector(calendarPosition, onCalendarPositionChanged),
-          const SizedBox(height: 8),
-          buildSizeSelector(calendarSize, onCalendarSizeChanged),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            title: Text(l10n.enhancedTextContrast),
-            subtitle: Text(l10n.enhancedTextContrastSubtitle),
-            secondary: const Icon(Icons.format_color_text),
-            value: calendarUseEnhancedContrast,
-            onChanged: onCalendarUseEnhancedContrastChanged,
+          SettingsEntry(
+            level: 3,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                buildPositionSelector(calendarPosition, onCalendarPositionChanged),
+                const SizedBox(height: 8),
+                buildSizeSelector(calendarSize, onCalendarSizeChanged),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  title: Text(l10n.enhancedTextContrast),
+                  subtitle: Text(l10n.enhancedTextContrastSubtitle),
+                  secondary: const Icon(Icons.format_color_text),
+                  value: calendarUseEnhancedContrast,
+                  onChanged: onCalendarUseEnhancedContrastChanged,
+                ),
+                const SizedBox(height: 8),
+                buildColorSelector(calendarColor, onCalendarColorChanged, l10n.textColorCalendar),
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          buildColorSelector(calendarColor, onCalendarColorChanged, l10n.textColorCalendar),
         ],
       ],
     );

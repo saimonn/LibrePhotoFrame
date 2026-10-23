@@ -54,62 +54,78 @@ class SyncSection extends StatelessWidget {
 
         buildSyncTypeSelector(),
 
-        const SizedBox(height: 16),
-
-        SwitchListTile(
-          title: Text(l10n.watchPhotoFolder),
-          subtitle: Text(l10n.watchPhotoFolderSubtitle),
-          secondary: const Icon(Icons.sync),
-          value: watchPhotoFolder,
-          onChanged: onWatchPhotoFolderChanged,
-        ),
-
-        ListTile(
-          leading: const Icon(Icons.timer),
-          title: Text(l10n.pollInterval),
-          subtitle: Text(l10n.pollIntervalSubtitle),
-          trailing: boundedDropdown(
-            context,
-            DropdownButton<int>(
-              isExpanded: true,
-              value: pollIntervalSeconds,
-              underline: const SizedBox(),
-              items: [
-                for (final seconds in pollIntervalChoices)
-                  DropdownMenuItem(
-                    value: seconds,
-                    child: Text(pollIntervalLabel(seconds)),
-                  ),
-              ],
-              onChanged: (value) {
-                if (value != null) {
-                  onPollIntervalChanged(value);
-                }
-              },
-            ),
-          ),
-        ),
-
         if (isNextcloud) ...[
           const SizedBox(height: 16),
           buildNextcloudSettings(),
         ],
 
-        if (isNextcloud) ...[
-          const SizedBox(height: 16),
-          buildSyncIntervalSlider(),
-          const SizedBox(height: 8),
-          SwitchListTile(
-            title: Text(l10n.deleteOrphanedFiles),
-            subtitle: Text(l10n.deleteOrphanedFilesSubtitle),
-            secondary: const Icon(Icons.delete_sweep),
-            value: deleteOrphanedFiles,
-            onChanged: onDeleteOrphanedFilesChanged,
+        SettingsEntry(
+          level: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 16),
+              SwitchListTile(
+                title: Text(l10n.watchPhotoFolder),
+                subtitle: Text(l10n.watchPhotoFolderSubtitle),
+                secondary: const Icon(Icons.sync),
+                value: watchPhotoFolder,
+                onChanged: onWatchPhotoFolderChanged,
+              ),
+              ListTile(
+                leading: const Icon(Icons.timer),
+                title: Text(l10n.pollInterval),
+                subtitle: Text(l10n.pollIntervalSubtitle),
+                trailing: boundedDropdown(
+                  context,
+                  DropdownButton<int>(
+                    isExpanded: true,
+                    value: pollIntervalSeconds,
+                    underline: const SizedBox(),
+                    items: [
+                      for (final seconds in pollIntervalChoices)
+                        DropdownMenuItem(
+                          value: seconds,
+                          child: Text(pollIntervalLabel(seconds)),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        onPollIntervalChanged(value);
+                      }
+                    },
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          buildSyncNowButton(),
-          const SizedBox(height: 8),
-          buildLastSyncInfo(),
+        ),
+
+        if (isNextcloud) ...[
+          SettingsEntry(
+            level: 2,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+                buildSyncIntervalSlider(),
+                const SizedBox(height: 16),
+                buildSyncNowButton(),
+                const SizedBox(height: 8),
+                buildLastSyncInfo(),
+              ],
+            ),
+          ),
+          SettingsEntry(
+            level: 3,
+            child: SwitchListTile(
+              title: Text(l10n.deleteOrphanedFiles),
+              subtitle: Text(l10n.deleteOrphanedFilesSubtitle),
+              secondary: const Icon(Icons.delete_sweep),
+              value: deleteOrphanedFiles,
+              onChanged: onDeleteOrphanedFilesChanged,
+            ),
+          ),
         ],
       ],
     );

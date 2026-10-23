@@ -103,6 +103,10 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
 
   // Display off state for black overlay
   bool _isDisplayOff = false;
+
+  // Temporary wake-up after a tap during the night, and its expiry timer
+  DateTime? _wakeUntil;
+  Timer? _wakeTimer;
   
   late final PhotoEnrichmentController _enrichmentController;
   late final ImagePrefetcher _imagePrefetcher;
@@ -302,6 +306,8 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
         if (_isDisplayOff) {
           _restoreDisplay();
         }
+        _wakeTimer?.cancel();
+        _wakeUntil = null;
       }
     }
   }
@@ -320,6 +326,21 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
       await displayController.setMode(DisplayMode.normal);
     }
     if (mounted) setState(() => _isDisplayOff = false);
+  }
+
+  /// Turns the display back on for the configured time after a tap during the
+  /// night, and keeps the schedule from putting it back to sleep until then.
+  Future<void> _wakeOnTap() async {
+    final minutes = context.read<ConfigProvider>().nightTapWakeMinutes;
+    if (minutes <= 0) return;
+
+    _wakeUntil = DateTime.now().add(Duration(minutes: minutes));
+    _wakeTimer?.cancel();
+    _wakeTimer = Timer(Duration(minutes: minutes), () {
+      _wakeUntil = null;
+      _applyScheduleState();
+    });
+    await _restoreDisplay();
   }
   
   /// Apply current schedule state (day/night) based on time
@@ -353,6 +374,12 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
       } else {
         nextTransition = nightStart;
       }
+    }
+    
+    if (_wakeUntil != null) {
+      if (isNight && now.isBefore(_wakeUntil!)) return;
+      _wakeUntil = null;
+      _wakeTimer?.cancel();
     }
     
     final displayController = context.read<DisplayController>();
@@ -857,6 +884,7 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
     _photosSubscription?.cancel();
     _scheduleSubscription?.cancel();
     _scheduleTimer?.cancel();
+    _wakeTimer?.cancel();
     _calendarTimer?.cancel();
     _photoDimensions.dispose();
     _enrichmentController.dispose();
@@ -1010,6 +1038,10 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTapUp: (details) {
+                if (_isDisplayOff) {
+                  _wakeOnTap();
+                  return;
+                }
                 final width = MediaQuery.of(context).size.width;
                 final dx = details.globalPosition.dx;
                 debugPrint("Tap detected at x=$dx (Screen width: $width)");
@@ -1026,6 +1058,10 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
                 }
               },
               onHorizontalDragEnd: (details) {
+                if (_isDisplayOff) {
+                  _wakeOnTap();
+                  return;
+                }
                 final velocity = details.primaryVelocity!;
                 debugPrint("Drag ended with velocity: $velocity");
                 

@@ -154,6 +154,41 @@ void main() {
     });
   });
 
+  group('settings level', () {
+    test('shows every setting until another level is set', () async {
+      final service = createService();
+
+      await service.load();
+      expect(service.settingsLevel, 3);
+
+      service.settingsLevel = 1;
+      expect(service.settingsLevel, 1);
+    });
+
+    test('stays within the three levels', () async {
+      await configDirectory().create(recursive: true);
+      await configFile().writeAsString(json.encode({'settings_level': 9}));
+
+      final service = createService();
+
+      await service.load();
+
+      expect(service.settingsLevel, 3);
+    });
+  });
+
+  group('night tap wake', () {
+    test('wakes for one hour until another duration is set', () async {
+      final service = createService();
+
+      await service.load();
+      expect(service.nightTapWakeMinutes, 60);
+
+      service.nightTapWakeMinutes = 0;
+      expect(service.nightTapWakeMinutes, 0);
+    });
+  });
+
   group('clock format', () {
     test('is automatic until 12 or 24 hours is set', () async {
       final service = createService();

@@ -104,7 +104,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   TimeOfDay? _fridaySaturdayNightStartTime;
   TimeOfDay? _lastFridaySaturdayNightStartTime;
   late bool _useNativeScreenOff;
+  late int _nightTapWakeMinutes;
   bool _deviceAdminEnabled = false;
+
+  // 1 = essential, 2 = standard, 3 = all settings
+  late int _settingsLevel;
   
   // Language and screen orientation settings
   late String _photoOrder;
@@ -221,6 +225,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         : null;
     _lastFridaySaturdayNightStartTime = _fridaySaturdayNightStartTime;
     _useNativeScreenOff = config.useNativeScreenOff;
+    _nightTapWakeMinutes = config.nightTapWakeMinutes;
+    _settingsLevel = config.settingsLevel;
     
     // Language and screen orientation
     _language = config.language;
@@ -432,6 +438,8 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     config.fridaySaturdayNightStartHour = _fridaySaturdayNightStartTime?.hour;
     config.fridaySaturdayNightStartMinute = _fridaySaturdayNightStartTime?.minute;
     config.useNativeScreenOff = _useNativeScreenOff;
+    config.nightTapWakeMinutes = _nightTapWakeMinutes;
+    config.settingsLevel = _settingsLevel;
     
     // Language and screen orientation
     config.language = _language;
@@ -472,197 +480,229 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
             onPressed: _saveAndClose,
           ),
         ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            // === DEVICE ADMIN WARNING ===
-            if (Platform.isAndroid && _deviceAdminEnabled) ..._buildDeviceAdminWarning(),
+        body: SettingsLevelScope(
+          level: _settingsLevel,
+          child: ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              // === DEVICE ADMIN WARNING ===
+              if (Platform.isAndroid && _deviceAdminEnabled) ..._buildDeviceAdminWarning(),
 
-            // Language, first because it labels everything below
-            LanguageSection(
-              language: _language,
-              onLanguageChanged: (value) {
-                if (value != null) {
-                  setState(() => _language = value);
-                }
-              },
-              supportedLocales: const [
-                {'code': '', 'name': 'System'},
-                {'code': 'en', 'name': 'English'},
-                {'code': 'de', 'name': 'Deutsch'},
-                {'code': 'fr', 'name': 'Français'},
-                {'code': 'es', 'name': 'Español'},
-              ],
-            ),
+              // Settings level, decides what the sections below show
+              _buildSettingsLevelSelector(),
 
-            const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 16),
-
-            // === SLIDESHOW SETTINGS ===
-            SlideshowSection(
-              slideDurationStep: _slideDurationStep,
-              transitionDurationSeconds: _transitionDurationSeconds,
-              blurBorders: _blurBorders,
-              photoFit: _photoFit,
-              pairPhotos: _pairPhotos,
-              photoOrder: _photoOrder,
-              screenOrientation: _screenOrientation,
-              onSlideDurationChanged: (value) => setState(() => _slideDurationStep = value),
-              onTransitionDurationChanged: (value) => setState(() => _transitionDurationSeconds = value),
-              onBlurBordersChanged: (value) => setState(() => _blurBorders = value),
-              onPhotoFitChanged: (value) => setState(() => _photoFit = value),
-              onPairPhotosChanged: (value) => setState(() => _pairPhotos = value),
-              onPhotoOrderChanged: (value) => setState(() => _photoOrder = value),
-              onScreenOrientationChanged: (value) => setState(() => _screenOrientation = value),
-              buildPhotoFitSelector: () => _buildPhotoFitSelector(
-                _photoFit,
-                (value) => setState(() => _photoFit = value),
-              ),
-              buildPhotoOrderSelector: _buildPhotoOrderSelector,
-              buildScreenOrientationSelector: _buildScreenOrientationSelector,
-            ),
-
-            const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 16),
-
-            // === OVERLAY SETTINGS (Clock/Photo Info/Calendar) ===
-            OverlaySection(
-              showClock: _showClock,
-              clockSize: _clockSize,
-              clockPosition: _clockPosition,
-              clockFormat: _clockFormat,
-              clockUseEnhancedContrast: _clockUseEnhancedContrast,
-              clockColor: _clockColor,
-              onShowClockChanged: (value) => setState(() => _showClock = value),
-              onClockSizeChanged: (value) => setState(() => _clockSize = value),
-              onClockPositionChanged: (value) => setState(() => _clockPosition = value),
-              onClockFormatChanged: (value) => setState(() => _clockFormat = value),
-              onClockUseEnhancedContrastChanged: (value) => setState(() => _clockUseEnhancedContrast = value),
-              onClockColorChanged: (value) => setState(() => _clockColor = value),
-              showPhotoInfo: _showPhotoInfo,
-              photoInfoPosition: _photoInfoPosition,
-              photoInfoSize: _photoInfoSize,
-              geocodingEnabled: _geocodingEnabled,
-              useScriptFontForMetadata: _useScriptFontForMetadata,
-              photoInfoUseEnhancedContrast: _photoInfoUseEnhancedContrast,
-              photoInfoColor: _photoInfoColor,
-              onShowPhotoInfoChanged: (value) => setState(() => _showPhotoInfo = value),
-              onPhotoInfoPositionChanged: (value) => setState(() => _photoInfoPosition = value),
-              onPhotoInfoSizeChanged: (value) => setState(() => _photoInfoSize = value),
-              onGeocodingEnabledChanged: (value) => setState(() => _geocodingEnabled = value),
-              onUseScriptFontForMetadataChanged: (value) => setState(() => _useScriptFontForMetadata = value),
-              onPhotoInfoUseEnhancedContrastChanged: (value) => setState(() => _photoInfoUseEnhancedContrast = value),
-              onPhotoInfoColorChanged: (value) => setState(() => _photoInfoColor = value),
-              showCalendarEvents: _showCalendarEvents,
-              calendarPosition: _calendarPosition,
-              calendarSize: _calendarSize,
-              calendarUseEnhancedContrast: _calendarUseEnhancedContrast,
-              calendarColor: _calendarColor,
-              calendarPermissionGranted: _calendarPermissionGranted,
-              onRequestCalendarPermission: _requestCalendarPermission,
-              onCalendarSettingsOpen: () => context.read<CalendarEventSource>().openAppSettings(),
-              onShowCalendarEventsChanged: (value) {
-                setState(() {
-                  _showCalendarEvents = value;
-                  if (value) _calendarPermissionGranted = true;
-                });
-              },
-              onCalendarPositionChanged: (value) => setState(() => _calendarPosition = value),
-              onCalendarSizeChanged: (value) => setState(() => _calendarSize = value),
-              onCalendarUseEnhancedContrastChanged: (value) => setState(() => _calendarUseEnhancedContrast = value),
-              onCalendarColorChanged: (value) => setState(() => _calendarColor = value),
-              buildSizeSelector: (size, onChanged) => _buildSizeSelector(size, onChanged),
-              buildPositionSelector: (pos, onChanged) => _buildPositionSelector(pos, onChanged),
-              buildColorSelector: (color, onChanged, label) => _buildColorSelector(color, onChanged, label),
-            ),
-
-            const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 16),
-
-            // === SYNC SETTINGS ===
-            SyncSection(
-              syncType: _syncType,
-              watchPhotoFolder: _watchPhotoFolder,
-              pollIntervalSeconds: _pollIntervalSeconds,
-              pollIntervalChoices: pollIntervalChoices,
-              onSyncTypeChanged: (value) => setState(() => _syncType = value),
-              onWatchPhotoFolderChanged: (value) => setState(() => _watchPhotoFolder = value),
-              onPollIntervalChanged: (value) => setState(() => _pollIntervalSeconds = value),
-              buildSyncTypeSelector: _buildSyncTypeSelector,
-              pollIntervalLabel: (s) => _pollIntervalLabel(context, s),
-              isNextcloud: _syncType == 'nextcloud_link',
-              buildNextcloudSettings: _buildNextcloudSettings,
-              buildSyncIntervalSlider: _buildSyncIntervalSlider,
-              buildSyncNowButton: _buildSyncNowButton,
-              buildLastSyncInfo: _buildLastSyncInfo,
-              deleteOrphanedFiles: _deleteOrphanedFiles,
-              onDeleteOrphanedFilesChanged: (value) => setState(() => _deleteOrphanedFiles = value),
-            ),
-
-            const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 16),
-
-            // === DISPLAY SCHEDULE SETTINGS ===
-            ScheduleSection(
-              scheduleEnabled: _scheduleEnabled,
-              onScheduleEnabledChanged: (value) => setState(() => _scheduleEnabled = value),
-              scheduleSettings: _buildScheduleSettings(),
-            ),
-
-            const SizedBox(height: 24),
-            const Divider(),
-            const SizedBox(height: 16),
-
-            // === ANDROID SETTINGS (only on Android) ===
-            AndroidSection(
-              autostartOnBoot: _autostartOnBoot,
-              keepAliveEnabled: _keepAliveEnabled,
-              autoUpdateEnabled: _autoUpdateEnabled,
-              autoUpdateSilent: _autoUpdateSilent,
-              isDeviceOwner: _isDeviceOwner,
-              onAutostartOnBootChanged: (value) => setState(() => _autostartOnBoot = value),
-              onShowKeepAliveExplanation: _showKeepAliveExplanation,
-              onRequestNotificationPermission: () async {
-                if (await KeepAliveService.shouldRequestNotificationPermission()) {
-                  final permissionGranted = await _requestNotificationPermission();
-                  if (!permissionGranted) {
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(AppLocalizations.of(context)!.notificationPermissionRequired),
-                          duration: const Duration(seconds: 4),
-                        ),
-                      );
-                    }
-                    return false;
+              // Language, first because it labels everything below
+              _section(1, LanguageSection(
+                language: _language,
+                onLanguageChanged: (value) {
+                  if (value != null) {
+                    setState(() => _language = value);
                   }
-                }
-                return true;
-              },
-              onKeepAliveChanged: (value) => setState(() => _keepAliveEnabled = value),
-              buildAutoUpdateSection: _buildAutoUpdateSection,
-            ),
+                },
+                supportedLocales: const [
+                  {'code': '', 'name': 'System'},
+                  {'code': 'en', 'name': 'English'},
+                  {'code': 'de', 'name': 'Deutsch'},
+                  {'code': 'fr', 'name': 'Français'},
+                  {'code': 'es', 'name': 'Español'},
+                ],
+              )),
 
-            if (Platform.isAndroid) ...[
-              const SizedBox(height: 24),
-              const Divider(),
-              const SizedBox(height: 16),
+              // === SLIDESHOW SETTINGS ===
+              _section(1, SlideshowSection(
+                slideDurationStep: _slideDurationStep,
+                transitionDurationSeconds: _transitionDurationSeconds,
+                blurBorders: _blurBorders,
+                photoFit: _photoFit,
+                pairPhotos: _pairPhotos,
+                photoOrder: _photoOrder,
+                screenOrientation: _screenOrientation,
+                onSlideDurationChanged: (value) => setState(() => _slideDurationStep = value),
+                onTransitionDurationChanged: (value) => setState(() => _transitionDurationSeconds = value),
+                onBlurBordersChanged: (value) => setState(() => _blurBorders = value),
+                onPhotoFitChanged: (value) => setState(() => _photoFit = value),
+                onPairPhotosChanged: (value) => setState(() => _pairPhotos = value),
+                onPhotoOrderChanged: (value) => setState(() => _photoOrder = value),
+                onScreenOrientationChanged: (value) => setState(() => _screenOrientation = value),
+                buildPhotoFitSelector: () => _buildPhotoFitSelector(
+                  _photoFit,
+                  (value) => setState(() => _photoFit = value),
+                ),
+                buildPhotoOrderSelector: _buildPhotoOrderSelector,
+                buildScreenOrientationSelector: _buildScreenOrientationSelector,
+              )),
+
+              // === OVERLAY SETTINGS (Clock/Photo Info/Calendar) ===
+              _section(2, OverlaySection(
+                showClock: _showClock,
+                clockSize: _clockSize,
+                clockPosition: _clockPosition,
+                clockFormat: _clockFormat,
+                clockUseEnhancedContrast: _clockUseEnhancedContrast,
+                clockColor: _clockColor,
+                onShowClockChanged: (value) => setState(() => _showClock = value),
+                onClockSizeChanged: (value) => setState(() => _clockSize = value),
+                onClockPositionChanged: (value) => setState(() => _clockPosition = value),
+                onClockFormatChanged: (value) => setState(() => _clockFormat = value),
+                onClockUseEnhancedContrastChanged: (value) => setState(() => _clockUseEnhancedContrast = value),
+                onClockColorChanged: (value) => setState(() => _clockColor = value),
+                showPhotoInfo: _showPhotoInfo,
+                photoInfoPosition: _photoInfoPosition,
+                photoInfoSize: _photoInfoSize,
+                geocodingEnabled: _geocodingEnabled,
+                useScriptFontForMetadata: _useScriptFontForMetadata,
+                photoInfoUseEnhancedContrast: _photoInfoUseEnhancedContrast,
+                photoInfoColor: _photoInfoColor,
+                onShowPhotoInfoChanged: (value) => setState(() => _showPhotoInfo = value),
+                onPhotoInfoPositionChanged: (value) => setState(() => _photoInfoPosition = value),
+                onPhotoInfoSizeChanged: (value) => setState(() => _photoInfoSize = value),
+                onGeocodingEnabledChanged: (value) => setState(() => _geocodingEnabled = value),
+                onUseScriptFontForMetadataChanged: (value) => setState(() => _useScriptFontForMetadata = value),
+                onPhotoInfoUseEnhancedContrastChanged: (value) => setState(() => _photoInfoUseEnhancedContrast = value),
+                onPhotoInfoColorChanged: (value) => setState(() => _photoInfoColor = value),
+                showCalendarEvents: _showCalendarEvents,
+                calendarPosition: _calendarPosition,
+                calendarSize: _calendarSize,
+                calendarUseEnhancedContrast: _calendarUseEnhancedContrast,
+                calendarColor: _calendarColor,
+                calendarPermissionGranted: _calendarPermissionGranted,
+                onRequestCalendarPermission: _requestCalendarPermission,
+                onCalendarSettingsOpen: () => context.read<CalendarEventSource>().openAppSettings(),
+                onShowCalendarEventsChanged: (value) {
+                  setState(() {
+                    _showCalendarEvents = value;
+                    if (value) _calendarPermissionGranted = true;
+                  });
+                },
+                onCalendarPositionChanged: (value) => setState(() => _calendarPosition = value),
+                onCalendarSizeChanged: (value) => setState(() => _calendarSize = value),
+                onCalendarUseEnhancedContrastChanged: (value) => setState(() => _calendarUseEnhancedContrast = value),
+                onCalendarColorChanged: (value) => setState(() => _calendarColor = value),
+                buildSizeSelector: (size, onChanged) => _buildSizeSelector(size, onChanged),
+                buildPositionSelector: (pos, onChanged) => _buildPositionSelector(pos, onChanged),
+                buildColorSelector: (color, onChanged, label) => _buildColorSelector(color, onChanged, label),
+              )),
+
+              // === SYNC SETTINGS ===
+              _section(1, SyncSection(
+                syncType: _syncType,
+                watchPhotoFolder: _watchPhotoFolder,
+                pollIntervalSeconds: _pollIntervalSeconds,
+                pollIntervalChoices: pollIntervalChoices,
+                onSyncTypeChanged: (value) => setState(() => _syncType = value),
+                onWatchPhotoFolderChanged: (value) => setState(() => _watchPhotoFolder = value),
+                onPollIntervalChanged: (value) => setState(() => _pollIntervalSeconds = value),
+                buildSyncTypeSelector: _buildSyncTypeSelector,
+                pollIntervalLabel: (s) => _pollIntervalLabel(context, s),
+                isNextcloud: _syncType == 'nextcloud_link',
+                buildNextcloudSettings: _buildNextcloudSettings,
+                buildSyncIntervalSlider: _buildSyncIntervalSlider,
+                buildSyncNowButton: _buildSyncNowButton,
+                buildLastSyncInfo: _buildLastSyncInfo,
+                deleteOrphanedFiles: _deleteOrphanedFiles,
+                onDeleteOrphanedFilesChanged: (value) => setState(() => _deleteOrphanedFiles = value),
+              )),
+
+              // === DISPLAY SCHEDULE SETTINGS ===
+              _section(1, ScheduleSection(
+                scheduleEnabled: _scheduleEnabled,
+                onScheduleEnabledChanged: (value) => setState(() => _scheduleEnabled = value),
+                scheduleSettings: _buildScheduleSettings(),
+              )),
+
+              // === ANDROID SETTINGS (only on Android) ===
+              if (Platform.isAndroid)
+                _section(2, AndroidSection(
+                autostartOnBoot: _autostartOnBoot,
+                keepAliveEnabled: _keepAliveEnabled,
+                autoUpdateEnabled: _autoUpdateEnabled,
+                autoUpdateSilent: _autoUpdateSilent,
+                isDeviceOwner: _isDeviceOwner,
+                onAutostartOnBootChanged: (value) => setState(() => _autostartOnBoot = value),
+                onShowKeepAliveExplanation: _showKeepAliveExplanation,
+                onRequestNotificationPermission: () async {
+                  if (await KeepAliveService.shouldRequestNotificationPermission()) {
+                    final permissionGranted = await _requestNotificationPermission();
+                    if (!permissionGranted) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(AppLocalizations.of(context)!.notificationPermissionRequired),
+                            duration: const Duration(seconds: 4),
+                          ),
+                        );
+                      }
+                      return false;
+                    }
+                  }
+                  return true;
+                },
+                onKeepAliveChanged: (value) => setState(() => _keepAliveEnabled = value),
+                buildAutoUpdateSection: _buildAutoUpdateSection,
+              )),
+
+              // === ABOUT ===
+              _section(1, AboutSection(
+                appVersion: _appVersion.isEmpty ? '...' : _appVersion,
+              )),
             ],
-
-            // === ABOUT ===
-            AboutSection(
-              appVersion: _appVersion.isEmpty ? '...' : _appVersion,
-            ),
-          ],
+          ),
         ),
       ),
     );
   }
   
+  /// Spacing, divider and visibility of one settings section.
+  Widget _section(int level, Widget child) {
+    return SettingsEntry(
+      level: level,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 24),
+          const Divider(),
+          const SizedBox(height: 16),
+          child,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSettingsLevelSelector() {
+    final l10n = AppLocalizations.of(context)!;
+    final labels = {
+      1: l10n.settingsLevelBasic,
+      2: l10n.settingsLevelStandard,
+      3: l10n.settingsLevelAll,
+    };
+    final hints = {
+      1: l10n.settingsLevelBasicHint,
+      2: l10n.settingsLevelStandardHint,
+      3: l10n.settingsLevelAllHint,
+    };
+
+    return ListTile(
+      leading: const Icon(Icons.tune),
+      title: Text(l10n.settingsLevel),
+      subtitle: Text(hints[_settingsLevel]!),
+      trailing: boundedDropdown(
+        context,
+        DropdownButton<int>(
+          isExpanded: true,
+          value: _settingsLevel,
+          underline: const SizedBox(),
+          items: [
+            for (final level in labels.keys)
+              DropdownMenuItem(value: level, child: Text(labels[level]!)),
+          ],
+          onChanged: (value) {
+            if (value != null) setState(() => _settingsLevel = value);
+          },
+        ),
+      ),
+    );
+  }
+
   Widget _buildAutoUpdateSection() {
     final l10n = AppLocalizations.of(context)!;
     final hintColor = Theme.of(context).colorScheme.onSurfaceVariant;
@@ -2248,13 +2288,15 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   }
   
   List<Widget> _buildScheduleSettings() {
+    final l10n = AppLocalizations.of(context)!;
+
     return [
       const SizedBox(height: 8),
-      
+
       // Day start time
       ListTile(
         leading: const Icon(Icons.wb_sunny),
-        title: Text(AppLocalizations.of(context)!.dayStartsAt),
+        title: Text(l10n.dayStartsAt),
         trailing: TextButton(
           onPressed: () => _selectTime(isDay: true),
           child: Text(
@@ -2263,11 +2305,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
           ),
         ),
       ),
-      
+
       // Night start time
       ListTile(
         leading: const Icon(Icons.nights_stay),
-        title: Text(AppLocalizations.of(context)!.nightStartsAt),
+        title: Text(l10n.nightStartsAt),
         trailing: TextButton(
           onPressed: () => _selectTime(isDay: false),
           child: Text(
@@ -2277,110 +2319,156 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
         ),
       ),
 
-      SwitchListTile(
-        title: Text(
-          AppLocalizations.of(context)!.differentNightTimeOnFridaysAndSaturdays,
+      SettingsEntry(
+        level: 2,
+        child: ListTile(
+          leading: const Icon(Icons.touch_app),
+          title: Text(l10n.nightTapWake),
+          subtitle: Text(l10n.nightTapWakeSubtitle),
+          trailing: boundedDropdown(
+            context,
+            DropdownButton<int>(
+              isExpanded: true,
+              value: _nightTapWakeMinutes,
+              underline: const SizedBox(),
+              items: [
+                for (final minutes in nightTapWakeChoices)
+                  DropdownMenuItem(
+                    value: minutes,
+                    child: Text(_wakeDurationLabel(minutes)),
+                  ),
+              ],
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() => _nightTapWakeMinutes = value);
+                }
+              },
+            ),
+          ),
         ),
-        secondary: const Icon(Icons.schedule),
-        value: _fridaySaturdayNightStartTime != null,
-        onChanged: (_) => _toggleFridaySaturdayNightOverride(),
       ),
 
-      if (_fridaySaturdayNightStartTime != null)
-        ListTile(
-          contentPadding: const EdgeInsets.only(left: 56, right: 16),
-          title: Text(
-            AppLocalizations.of(context)!.differentNightTimeFridaysAndSaturdays,
-          ),
-          trailing: TextButton(
-            onPressed: _selectFridaySaturdayNightTime,
-            child: Text(
-              _formatTimeOfDay(_fridaySaturdayNightStartTime!),
-              style: Theme.of(context).textTheme.titleMedium,
+      SettingsEntry(
+        level: 3,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SwitchListTile(
+              title: Text(l10n.differentNightTimeOnFridaysAndSaturdays),
+              secondary: const Icon(Icons.schedule),
+              value: _fridaySaturdayNightStartTime != null,
+              onChanged: (_) => _toggleFridaySaturdayNightOverride(),
             ),
-          ),
+            if (_fridaySaturdayNightStartTime != null)
+              ListTile(
+                contentPadding: const EdgeInsets.only(left: 56, right: 16),
+                title: Text(l10n.differentNightTimeFridaysAndSaturdays),
+                trailing: TextButton(
+                  onPressed: _selectFridaySaturdayNightTime,
+                  child: Text(
+                    _formatTimeOfDay(_fridaySaturdayNightStartTime!),
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+              ),
+          ],
         ),
-      
+      ),
+
       const SizedBox(height: 8),
-      
+
       // Native screen off (Android only)
-      if (Platform.isAndroid) ...[
-        const Divider(),
-        const SizedBox(height: 8),
-        
-        SwitchListTile(
-          title: Text(AppLocalizations.of(context)!.nativeScreenOff),
-          subtitle: Text(
-            _deviceAdminEnabled
-                ? AppLocalizations.of(context)!.nativeScreenOffEnabledSubtitle
-                : AppLocalizations.of(context)!.nativeScreenOffDisabledSubtitle,
-          ),
-          secondary: const Icon(Icons.screen_lock_portrait),
-          value: _useNativeScreenOff,
-          onChanged: _deviceAdminEnabled
-              ? (value) {
-                  setState(() => _useNativeScreenOff = value);
-                }
-              : null, // Disabled if no Device Admin
-        ),
-        
-        if (!_deviceAdminEnabled) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppLocalizations.of(context)!.deviceAdminExplanation,
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
+      if (Platform.isAndroid)
+        SettingsEntry(
+          level: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Divider(),
+              const SizedBox(height: 8),
+
+              SwitchListTile(
+                title: Text(l10n.nativeScreenOff),
+                subtitle: Text(
+                  _deviceAdminEnabled
+                      ? l10n.nativeScreenOffEnabledSubtitle
+                      : l10n.nativeScreenOffDisabledSubtitle,
                 ),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: _requestDeviceAdmin,
-                  icon: const Icon(Icons.admin_panel_settings, size: 18),
-                  label: Text(AppLocalizations.of(context)!.grantDeviceAdmin),
-                ),
-              ],
-            ),
-          ),
-        ],
-        
-        if (_deviceAdminEnabled && _useNativeScreenOff) ...[
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.check_circle, size: 16, color: Colors.green),
-                    const SizedBox(width: 8),
-                    Text(
-                      AppLocalizations.of(context)!.deviceAdminEnabled,
-                      style: TextStyle(fontSize: 12, color: Colors.green[700]),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Icon(Icons.warning_amber, size: 16, color: Colors.orange),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        AppLocalizations.of(context)!.screenLockWarning,
-                        style: TextStyle(fontSize: 12, color: Colors.orange[700]),
+                secondary: const Icon(Icons.screen_lock_portrait),
+                value: _useNativeScreenOff,
+                onChanged: _deviceAdminEnabled
+                    ? (value) {
+                        setState(() => _useNativeScreenOff = value);
+                      }
+                    : null, // Disabled if no Device Admin
+              ),
+
+              if (!_deviceAdminEnabled) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.deviceAdminExplanation,
+                        style: const TextStyle(fontSize: 12, color: Colors.grey),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        onPressed: _requestDeviceAdmin,
+                        icon: const Icon(Icons.admin_panel_settings, size: 18),
+                        label: Text(l10n.grantDeviceAdmin),
+                      ),
+                    ],
+                  ),
                 ),
               ],
-            ),
+
+              if (_deviceAdminEnabled && _useNativeScreenOff) ...[
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.check_circle, size: 16, color: Colors.green),
+                          const SizedBox(width: 8),
+                          Text(
+                            l10n.deviceAdminEnabled,
+                            style: TextStyle(fontSize: 12, color: Colors.green[700]),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.warning_amber, size: 16, color: Colors.orange),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              l10n.screenLockWarning,
+                              style: TextStyle(fontSize: 12, color: Colors.orange[700]),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ],
           ),
-        ],
-      ],
+        ),
     ];
+  }
+
+  String _wakeDurationLabel(int minutes) {
+    final l10n = AppLocalizations.of(context)!;
+    if (minutes == 0) return l10n.disabled;
+    if (minutes < 60) return '$minutes ${l10n.unitMinutes}';
+    return '${minutes ~/ 60} ${l10n.unitHours}';
   }
   
   Future<void> _selectTime({required bool isDay}) async {

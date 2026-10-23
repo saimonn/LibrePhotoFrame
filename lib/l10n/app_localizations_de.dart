@@ -13,6 +13,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings => 'Einstellungen';
 
   @override
+  String get settingsLevel => 'Angezeigte Einstellungen';
+
+  @override
+  String get settingsLevelBasic => 'Wesentlich';
+
+  @override
+  String get settingsLevelStandard => 'Standard';
+
+  @override
+  String get settingsLevelAll => 'Alle';
+
+  @override
+  String get settingsLevelBasicHint => 'Nur die wesentlichen Einstellungen';
+
+  @override
+  String get settingsLevelStandardHint => 'Übliche Einstellungen';
+
+  @override
+  String get settingsLevelAllHint => 'Alle Einstellungen, auch die erweiterten';
+
+  @override
   String get language => 'Sprache';
 
   @override
@@ -426,6 +447,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get nightStartsAt => 'Nacht beginnt um';
+
+  @override
+  String get nightTapWake => 'Wecken per Tippen bei Nacht';
+
+  @override
+  String get nightTapWakeSubtitle =>
+      'Nachts schaltet ein Tippen den Bildschirm für die gewählte Dauer ein';
 
   @override
   String get differentNightTimeOnFridaysAndSaturdays =>

@@ -13,6 +13,28 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings => 'Ajustes';
 
   @override
+  String get settingsLevel => 'Ajustes mostrados';
+
+  @override
+  String get settingsLevelBasic => 'Esencial';
+
+  @override
+  String get settingsLevelStandard => 'Estándar';
+
+  @override
+  String get settingsLevelAll => 'Todos';
+
+  @override
+  String get settingsLevelBasicHint => 'Solo los ajustes esenciales';
+
+  @override
+  String get settingsLevelStandardHint => 'Los ajustes habituales';
+
+  @override
+  String get settingsLevelAllHint =>
+      'Todos los ajustes, incluidos los avanzados';
+
+  @override
   String get language => 'Idioma';
 
   @override
@@ -427,6 +449,13 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get nightStartsAt => 'La noche empieza a las';
+
+  @override
+  String get nightTapWake => 'Despertar al tocar de noche';
+
+  @override
+  String get nightTapWakeSubtitle =>
+      'Por la noche, un toque enciende la pantalla durante el tiempo elegido';
 
   @override
   String get differentNightTimeOnFridaysAndSaturdays =>

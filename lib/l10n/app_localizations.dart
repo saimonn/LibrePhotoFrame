@@ -108,6 +108,48 @@ abstract class AppLocalizations {
   /// **'Settings'**
   String get settings;
 
+  /// No description provided for @settingsLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings shown'**
+  String get settingsLevel;
+
+  /// No description provided for @settingsLevelBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Essential'**
+  String get settingsLevelBasic;
+
+  /// No description provided for @settingsLevelStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get settingsLevelStandard;
+
+  /// No description provided for @settingsLevelAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get settingsLevelAll;
+
+  /// No description provided for @settingsLevelBasicHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the essential settings'**
+  String get settingsLevelBasicHint;
+
+  /// No description provided for @settingsLevelStandardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Common settings'**
+  String get settingsLevelStandardHint;
+
+  /// No description provided for @settingsLevelAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All settings, including the advanced ones'**
+  String get settingsLevelAllHint;
+
   /// No description provided for @language.
   ///
   /// In en, this message translates to:
@@ -833,6 +875,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Night starts at'**
   String get nightStartsAt;
+
+  /// No description provided for @nightTapWake.
+  ///
+  /// In en, this message translates to:
+  /// **'Wake on tap at night'**
+  String get nightTapWake;
+
+  /// No description provided for @nightTapWakeSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'During the night, a tap turns the screen on for the selected time'**
+  String get nightTapWakeSubtitle;
 
   /// No description provided for @differentNightTimeOnFridaysAndSaturdays.
   ///

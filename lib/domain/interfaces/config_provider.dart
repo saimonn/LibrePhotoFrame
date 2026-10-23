@@ -6,6 +6,10 @@ const int defaultPollIntervalSeconds = 60;
 /// Poll intervals offered in the settings, in seconds.
 const List<int> pollIntervalChoices = [1, 5, 10, 30, 60, 300, 600, 1800, 3600];
 
+/// Durations offered for staying awake after a tap at night, in minutes.
+/// 0 disables the wake-up.
+const List<int> nightTapWakeChoices = [0, 15, 30, 60, 120, 240, 480];
+
 abstract class ConfigProvider extends ChangeNotifier {
   Future<void> load();
   Future<void> save();
@@ -106,6 +110,12 @@ abstract class ConfigProvider extends ChangeNotifier {
   
   bool get useNativeScreenOff; // Use Device Admin lockNow() for true screen off (Android)
   set useNativeScreenOff(bool value);
+
+  int get nightTapWakeMinutes; // Minutes the screen stays on after a tap at night, 0 = disabled
+  set nightTapWakeMinutes(int value);
+
+  int get settingsLevel; // 1 = essential, 2 = standard, 3 = all settings
+  set settingsLevel(int value);
   
   // Custom photo directory (for "local folder" mode)
   String? get customPhotoPath; // null = use internal app folder, otherwise external path

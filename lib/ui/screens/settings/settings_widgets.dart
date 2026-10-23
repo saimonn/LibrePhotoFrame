@@ -15,3 +15,46 @@ Widget boundedDropdown(BuildContext context, Widget child) {
     child: child,
   );
 }
+
+/// Settings level selected at the top of the settings screen.
+///
+/// 1 shows the essential settings only, 3 shows everything. Rows that are not
+/// wrapped in a [SettingsEntry] are always shown, so a new setting appears at
+/// level 3 without having to be tagged.
+class SettingsLevelScope extends InheritedWidget {
+  const SettingsLevelScope({
+    super.key,
+    required this.level,
+    required super.child,
+  });
+
+  final int level;
+
+  /// The selected level, 3 (all settings) when there is no scope around.
+  static int of(BuildContext context) {
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<SettingsLevelScope>();
+    return scope?.level ?? 3;
+  }
+
+  @override
+  bool updateShouldNotify(SettingsLevelScope oldWidget) =>
+      level != oldWidget.level;
+}
+
+/// Shows [child] from [level] on, and nothing below it.
+class SettingsEntry extends StatelessWidget {
+  const SettingsEntry({super.key, required this.level, required this.child});
+
+  /// Level the row starts at: 2 for the common settings, 3 for the advanced
+  /// ones.
+  final int level;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return SettingsLevelScope.of(context) >= level
+        ? child
+        : const SizedBox.shrink();
+  }
+}

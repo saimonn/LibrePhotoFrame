@@ -199,6 +199,18 @@ class FakeConfigProvider extends ChangeNotifier implements ConfigProvider {
   set useNativeScreenOff(bool value) {}
 
   @override
+  int get nightTapWakeMinutes => 60;
+
+  @override
+  set nightTapWakeMinutes(int value) {}
+
+  @override
+  int get settingsLevel => 3;
+
+  @override
+  set settingsLevel(int value) {}
+
+  @override
   String? get customPhotoPath => null;
 
   @override

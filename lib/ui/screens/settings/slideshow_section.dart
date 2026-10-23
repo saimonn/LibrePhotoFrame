@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../l10n/app_localizations.dart';
+import 'settings_widgets.dart';
 import 'slide_duration_scale.dart';
 
 class SlideshowSection extends StatelessWidget {
@@ -74,51 +75,59 @@ class SlideshowSection extends StatelessWidget {
 
         const SizedBox(height: 16),
 
-        _buildSliderSetting(
-          context: context,
-          icon: Icons.blur_on,
-          title: l10n.transitionDuration,
-          value: transitionDurationSeconds,
-          min: 0.5,
-          max: 5.0,
-          divisions: 9,
-          unit: l10n.unitSeconds,
-          formatValue: (v) => v.toStringAsFixed(1),
-          onChanged: onTransitionDurationChanged,
-        ),
-
-        const SizedBox(height: 16),
-
-        if (photoFit != 'cover' && photoFit != 'fill') ...[
-          SwitchListTile(
-            title: Text(l10n.blurBorders),
-            subtitle: Text(l10n.blurBordersSubtitle),
-            secondary: const Icon(Icons.blur_linear),
-            value: blurBorders,
-            onChanged: onBlurBordersChanged,
+        SettingsEntry(
+          level: 3,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildSliderSetting(
+                context: context,
+                icon: Icons.blur_on,
+                title: l10n.transitionDuration,
+                value: transitionDurationSeconds,
+                min: 0.5,
+                max: 5.0,
+                divisions: 9,
+                unit: l10n.unitSeconds,
+                formatValue: (v) => v.toStringAsFixed(1),
+                onChanged: onTransitionDurationChanged,
+              ),
+              if (photoFit != 'cover' && photoFit != 'fill') ...[
+                const SizedBox(height: 16),
+                SwitchListTile(
+                  title: Text(l10n.blurBorders),
+                  subtitle: Text(l10n.blurBordersSubtitle),
+                  secondary: const Icon(Icons.blur_linear),
+                  value: blurBorders,
+                  onChanged: onBlurBordersChanged,
+                ),
+              ],
+            ],
           ),
-          const SizedBox(height: 16),
-        ],
-
-        buildPhotoFitSelector(),
-
-        const SizedBox(height: 16),
-
-        SwitchListTile(
-          title: Text(l10n.pairPhotos),
-          subtitle: Text(l10n.pairPhotosSubtitle),
-          secondary: const Icon(Icons.view_column),
-          value: pairPhotos,
-          onChanged: onPairPhotosChanged,
         ),
 
-        const SizedBox(height: 16),
-
-        buildPhotoOrderSelector(),
-
-        const SizedBox(height: 16),
-
-        buildScreenOrientationSelector(),
+        SettingsEntry(
+          level: 2,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 16),
+              buildPhotoFitSelector(),
+              const SizedBox(height: 16),
+              SwitchListTile(
+                title: Text(l10n.pairPhotos),
+                subtitle: Text(l10n.pairPhotosSubtitle),
+                secondary: const Icon(Icons.view_column),
+                value: pairPhotos,
+                onChanged: onPairPhotosChanged,
+              ),
+              const SizedBox(height: 16),
+              buildPhotoOrderSelector(),
+              const SizedBox(height: 16),
+              buildScreenOrientationSelector(),
+            ],
+          ),
+        ),
       ],
     );
   }
