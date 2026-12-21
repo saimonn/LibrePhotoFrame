@@ -696,7 +696,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overlayInsetBottom => 'Bottom inset (px)';
 
   @override
-  String get overlayInsetHint => 'Physical pixels to keep overlays inside the visible frame (0 = none)';
+  String get overlayInsetHint => 'Physical pixels from the tablet\'s native display edges (0 = none)';
 
   @override
   String get overlaySafeAreaDebug => 'Show safe area border';

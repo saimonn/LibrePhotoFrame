@@ -700,7 +700,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get overlayInsetBottom => 'Unterer Abstand (px)';
 
   @override
-  String get overlayInsetHint => 'Physische Pixel, damit Overlays im sichtbaren Rahmen bleiben (0 = keiner)';
+  String get overlayInsetHint => 'Physische Pixel ab den nativen Displaykanten des Tablets (0 = keiner)';
 
   @override
   String get overlaySafeAreaDebug => 'Sicherheitsbereich-Rahmen anzeigen';

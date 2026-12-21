@@ -1329,7 +1329,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayInsetHint.
   ///
   /// In en, this message translates to:
-  /// **'Physical pixels to keep overlays inside the visible frame (0 = none)'**
+  /// **'Physical pixels from the tablet's native display edges (0 = none)'**
   String get overlayInsetHint;
 
   /// No description provided for @overlaySafeAreaDebug.

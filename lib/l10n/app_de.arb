@@ -289,7 +289,7 @@
   "overlayInsetTop": "Oberer Abstand (px)",
   "overlayInsetRight": "Rechter Abstand (px)",
   "overlayInsetBottom": "Unterer Abstand (px)",
-  "overlayInsetHint": "Physische Pixel, damit Overlays im sichtbaren Rahmen bleiben (0 = keiner)",
+  "overlayInsetHint": "Physische Pixel ab den nativen Displaykanten des Tablets (0 = keiner)",
   "overlaySafeAreaDebug": "Sicherheitsbereich-Rahmen anzeigen",
   "overlaySafeAreaDebugSubtitle": "Zeichnet einen dünnen Rahmen zur Ausrichtungsprüfung"
 }

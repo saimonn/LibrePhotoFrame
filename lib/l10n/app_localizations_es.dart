@@ -704,7 +704,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get overlayInsetBottom => 'Margen inferior (px)';
 
   @override
-  String get overlayInsetHint => 'Píxeles físicos para mantener las superposiciones dentro del marco visible (0 = ninguno)';
+  String get overlayInsetHint => 'Píxeles físicos desde los bordes nativos de la pantalla de la tableta (0 = ninguno)';
 
   @override
   String get overlaySafeAreaDebug => 'Mostrar borde del área segura';

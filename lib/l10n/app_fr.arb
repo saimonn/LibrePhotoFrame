@@ -289,7 +289,7 @@
   "overlayInsetTop": "Marge haute (px)",
   "overlayInsetRight": "Marge droite (px)",
   "overlayInsetBottom": "Marge basse (px)",
-  "overlayInsetHint": "Pixels physiques pour garder les superpositions dans la zone visible (0 = aucun)",
+  "overlayInsetHint": "Pixels physiques depuis les bords natifs de l'écran de la tablette (0 = aucun)",
   "overlaySafeAreaDebug": "Afficher la bordure de zone sûre",
   "overlaySafeAreaDebugSubtitle": "Dessine une fine bordure pour vérifier l'alignement"
 }

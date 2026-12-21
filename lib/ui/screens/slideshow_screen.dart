@@ -19,6 +19,7 @@ import '../../domain/models/photo_entry.dart';
 import '../../domain/models/calendar_event.dart';
 import '../../domain/services/photo_pair_layout.dart';
 import '../../infrastructure/services/photo_dimensions_service.dart';
+import '../../infrastructure/services/display_rotation_service.dart';
 import '../../infrastructure/repositories/hybrid_photo_repository.dart';
 import '../widgets/photo_slide.dart';
 import '../widgets/clock_overlay.dart';
@@ -31,6 +32,7 @@ import '../../infrastructure/services/image_prefetcher.dart';
 import '../controllers/photo_enrichment_controller.dart';
 import '../controllers/slide_timer_controller.dart';
 import '../utils/color_utils.dart';
+import '../utils/overlay_safe_area.dart';
 import 'settings_screen.dart';
 
 final _log = Logger('SlideshowScreen');
@@ -95,6 +97,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
 
   // Screen size for optimized image loading
   Size? _screenSize;
+  int _displayRotation = 0;
 
   // Display schedule
   StreamSubscription? _scheduleSubscription;
@@ -152,6 +155,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
       _initCalendarEvents();
       _requestMediaLocationIfNeeded();
       _showStartupConfigNoticeIfNeeded();
+      unawaited(_refreshDisplayRotation());
       // Schedule init is now handled reactively in build() via _updateDisplaySchedule()
     });
   }
@@ -224,6 +228,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
 
         // A sync may have added or moved calendar events while suspended.
         unawaited(_refreshCalendarEvents());
+        unawaited(_refreshDisplayRotation());
 
         // Resume slideshow if it was paused
         _resumeSlideshow();
@@ -233,6 +238,18 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
         // App is being terminated or hidden, do nothing special
         break;
     }
+  }
+
+  @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    unawaited(_refreshDisplayRotation());
+  }
+
+  Future<void> _refreshDisplayRotation() async {
+    final rotation = await DisplayRotationService.currentRotation();
+    if (!mounted || rotation == _displayRotation) return;
+    setState(() => _displayRotation = rotation);
   }
   
   /// Pause slideshow when app goes to background
@@ -547,6 +564,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
       // Re-apply configured screen orientation
       final config = context.read<ConfigProvider>();
       SystemChrome.setPreferredOrientations(_getDeviceOrientations(config.screenOrientation));
+      unawaited(_refreshDisplayRotation());
       
       // Pick up photos that arrived in the folder while settings were open
       unawaited(context.read<PhotoService>().refreshPhotos());
@@ -827,12 +845,12 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
   /// Overlays constrained to the configured safe area (physical px insets).
   List<Widget> _buildOverlayLayer(ConfigProvider config) {
     final dpr = MediaQuery.of(context).devicePixelRatio;
-    final padding = EdgeInsets.only(
-      left: config.overlayInsetLeft / dpr,
-      top: config.overlayInsetTop / dpr,
-      right: config.overlayInsetRight / dpr,
-      bottom: config.overlayInsetBottom / dpr,
-    );
+    final padding = OverlaySafeAreaInsets(
+      left: config.overlayInsetLeft,
+      top: config.overlayInsetTop,
+      right: config.overlayInsetRight,
+      bottom: config.overlayInsetBottom,
+    ).resolve(_displayRotation, dpr);
     final hasInsets = padding != EdgeInsets.zero;
     final showDebug = config.overlaySafeAreaDebug;
 
