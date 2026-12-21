@@ -1295,6 +1295,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Calendar Text Color'**
   String get textColorCalendar;
+
+  /// No description provided for @sectionOverlaySafeArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay Safe Area'**
+  String get sectionOverlaySafeArea;
+
+  /// No description provided for @overlayInsetLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left inset (px)'**
+  String get overlayInsetLeft;
+
+  /// No description provided for @overlayInsetTop.
+  ///
+  /// In en, this message translates to:
+  /// **'Top inset (px)'**
+  String get overlayInsetTop;
+
+  /// No description provided for @overlayInsetRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right inset (px)'**
+  String get overlayInsetRight;
+
+  /// No description provided for @overlayInsetBottom.
+  ///
+  /// In en, this message translates to:
+  /// **'Bottom inset (px)'**
+  String get overlayInsetBottom;
+
+  /// No description provided for @overlayInsetHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical pixels to keep overlays inside the visible frame (0 = none)'**
+  String get overlayInsetHint;
+
+  /// No description provided for @overlaySafeAreaDebug.
+  ///
+  /// In en, this message translates to:
+  /// **'Show safe area border'**
+  String get overlaySafeAreaDebug;
+
+  /// No description provided for @overlaySafeAreaDebugSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw a thin border to verify overlay alignment'**
+  String get overlaySafeAreaDebugSubtitle;
 }
 
 class _AppLocalizationsDelegate

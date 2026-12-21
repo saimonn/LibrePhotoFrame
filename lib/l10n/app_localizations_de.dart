@@ -683,4 +683,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get textColorCalendar => 'Calendar Text Color';
+
+  @override
+  String get sectionOverlaySafeArea => 'Overlay-Sicherheitsbereich';
+
+  @override
+  String get overlayInsetLeft => 'Linker Abstand (px)';
+
+  @override
+  String get overlayInsetTop => 'Oberer Abstand (px)';
+
+  @override
+  String get overlayInsetRight => 'Rechter Abstand (px)';
+
+  @override
+  String get overlayInsetBottom => 'Unterer Abstand (px)';
+
+  @override
+  String get overlayInsetHint => 'Physische Pixel, damit Overlays im sichtbaren Rahmen bleiben (0 = keiner)';
+
+  @override
+  String get overlaySafeAreaDebug => 'Sicherheitsbereich-Rahmen anzeigen';
+
+  @override
+  String get overlaySafeAreaDebugSubtitle => 'Zeichnet einen dünnen Rahmen zur Ausrichtungsprüfung';
 }

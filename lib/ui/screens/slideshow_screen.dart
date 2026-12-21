@@ -824,6 +824,73 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
     );
   }
 
+  /// Overlays constrained to the configured safe area (physical px insets).
+  List<Widget> _buildOverlayLayer(ConfigProvider config) {
+    final dpr = MediaQuery.of(context).devicePixelRatio;
+    final padding = EdgeInsets.only(
+      left: config.overlayInsetLeft / dpr,
+      top: config.overlayInsetTop / dpr,
+      right: config.overlayInsetRight / dpr,
+      bottom: config.overlayInsetBottom / dpr,
+    );
+    final hasInsets = padding != EdgeInsets.zero;
+    final showDebug = config.overlaySafeAreaDebug;
+
+    final overlayChildren = <Widget>[];
+    if (config.showClock) {
+      overlayChildren.add(ClockOverlay(
+        key: ValueKey(
+          'clock_${config.clockSize}_${config.clockPosition}_${config.clockFormat}',
+        ),
+        size: config.clockSize,
+        position: config.clockPosition,
+        format: config.clockFormat,
+        enhancedContrast: config.clockUseEnhancedContrast,
+        textColor: parseHexColor(config.clockColor),
+      ));
+    }
+    if (config.showPhotoInfo && _currentPhoto != null) {
+      overlayChildren.add(_photoInfoOverlays(config));
+    }
+    if (config.showCalendarEvents && _calendarEvents.isNotEmpty) {
+      overlayChildren.add(CalendarOverlay(
+        key: const ValueKey('calendar_overlay'),
+        events: _calendarEvents,
+        position: config.calendarPosition,
+        size: config.calendarSize,
+        enhancedContrast: config.calendarUseEnhancedContrast,
+        textColor: parseHexColor(config.calendarColor),
+      ));
+    }
+    if (overlayChildren.isEmpty && !showDebug) return const [];
+
+    if (!hasInsets && !showDebug) return overlayChildren;
+
+    return [
+      Padding(
+        padding: padding,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ...overlayChildren,
+            if (showDebug)
+              const Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border.fromBorderSide(
+                        BorderSide(color: Colors.redAccent, width: 1),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ];
+  }
+
   /// Loads the metadata the info overlay shows (EXIF and place name) for the
   /// photos that take the frame, forgetting the ones that leave it.
   Future<void> _logDisplayedPhotos(PhotoEntry photo, PhotoEntry? partner) async {
@@ -1004,34 +1071,8 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
             }
           }).toList(),
 
-          // 2. Clock Overlay
-          if (config.showClock)
-            ClockOverlay(
-              key: ValueKey(
-                'clock_${config.clockSize}_${config.clockPosition}_${config.clockFormat}',
-              ),
-              size: config.clockSize,
-              position: config.clockPosition,
-              format: config.clockFormat,
-              enhancedContrast: config.clockUseEnhancedContrast,
-              textColor: parseHexColor(config.clockColor),
-            ),
-
-          // 3. Photo Info Overlay: one per photo on screen, each aligned in the
-          // box of the picture it belongs to (issues 09 and 10)
-          if (config.showPhotoInfo && _currentPhoto != null)
-            _photoInfoOverlays(config),
-
-          // 4. Calendar Overlay: the events of today and tomorrow
-          if (config.showCalendarEvents && _calendarEvents.isNotEmpty)
-            CalendarOverlay(
-              key: const ValueKey('calendar_overlay'),
-              events: _calendarEvents,
-              position: config.calendarPosition,
-              size: config.calendarSize,
-              enhancedContrast: config.calendarUseEnhancedContrast,
-              textColor: parseHexColor(config.calendarColor),
-            ),
+          // 2-4. Overlays constrained to the configured safe area (passe-partout).
+          ..._buildOverlayLayer(config),
 
           // 5. Touch Layer (Invisible, on top)
           Positioned.fill(

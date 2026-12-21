@@ -709,5 +709,45 @@ class JsonConfigService extends ConfigProvider {
   set calendarUseEnhancedContrast(bool value) {
     _config['calendar_use_enhanced_contrast'] = value;
   }
+
+  int _overlayInset(String key) {
+    final value = _config[key];
+    return value is int && value >= 0 ? value : 0;
+  }
+
+  @override
+  int get overlayInsetLeft => _overlayInset('overlay_inset_left');
+  @override
+  set overlayInsetLeft(int value) {
+    _config['overlay_inset_left'] = value < 0 ? 0 : value;
+  }
+
+  @override
+  int get overlayInsetTop => _overlayInset('overlay_inset_top');
+  @override
+  set overlayInsetTop(int value) {
+    _config['overlay_inset_top'] = value < 0 ? 0 : value;
+  }
+
+  @override
+  int get overlayInsetRight => _overlayInset('overlay_inset_right');
+  @override
+  set overlayInsetRight(int value) {
+    _config['overlay_inset_right'] = value < 0 ? 0 : value;
+  }
+
+  @override
+  int get overlayInsetBottom => _overlayInset('overlay_inset_bottom');
+  @override
+  set overlayInsetBottom(int value) {
+    _config['overlay_inset_bottom'] = value < 0 ? 0 : value;
+  }
+
+  @override
+  bool get overlaySafeAreaDebug => _config['overlay_safe_area_debug_border'] ?? false;
+  @override
+  set overlaySafeAreaDebug(bool value) {
+    _config['overlay_safe_area_debug_border'] = value;
+  }
 }
 

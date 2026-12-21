@@ -117,6 +117,27 @@ class FakeConfigProvider extends ChangeNotifier implements ConfigProvider {
   set autoUpdateSkippedVersion(String? value) {}
   @override
   DateTime? get autoUpdateLastCheck => null;
+
+  @override
+  int get overlayInsetLeft => 0;
+  @override
+  set overlayInsetLeft(int value) {}
+  @override
+  int get overlayInsetTop => 0;
+  @override
+  set overlayInsetTop(int value) {}
+  @override
+  int get overlayInsetRight => 0;
+  @override
+  set overlayInsetRight(int value) {}
+  @override
+  int get overlayInsetBottom => 0;
+  @override
+  set overlayInsetBottom(int value) {}
+  @override
+  bool get overlaySafeAreaDebug => false;
+  @override
+  set overlaySafeAreaDebug(bool value) {}
   @override
   set autoUpdateLastCheck(DateTime? value) {}
 

@@ -687,4 +687,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get textColorCalendar => 'Calendar Text Color';
+
+  @override
+  String get sectionOverlaySafeArea => 'Área segura de superposición';
+
+  @override
+  String get overlayInsetLeft => 'Margen izquierdo (px)';
+
+  @override
+  String get overlayInsetTop => 'Margen superior (px)';
+
+  @override
+  String get overlayInsetRight => 'Margen derecho (px)';
+
+  @override
+  String get overlayInsetBottom => 'Margen inferior (px)';
+
+  @override
+  String get overlayInsetHint => 'Píxeles físicos para mantener las superposiciones dentro del marco visible (0 = ninguno)';
+
+  @override
+  String get overlaySafeAreaDebug => 'Mostrar borde del área segura';
+
+  @override
+  String get overlaySafeAreaDebugSubtitle => 'Dibuja un borde fino para verificar la alineación';
 }

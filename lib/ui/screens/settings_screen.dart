@@ -96,6 +96,13 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   late bool _calendarUseEnhancedContrast;
   late String _calendarColor;
   bool _calendarPermissionGranted = false;
+
+  // Overlay safe area (passe-partout) in physical pixels
+  late int _overlayInsetLeft;
+  late int _overlayInsetTop;
+  late int _overlayInsetRight;
+  late int _overlayInsetBottom;
+  late bool _overlaySafeAreaDebug;
   
   // Display schedule settings
   late bool _scheduleEnabled;
@@ -206,6 +213,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     _calendarUseEnhancedContrast = config.calendarUseEnhancedContrast;
     _calendarColor = config.calendarColor;
     _photoFit = config.photoFit;
+    _overlayInsetLeft = config.overlayInsetLeft;
+    _overlayInsetTop = config.overlayInsetTop;
+    _overlayInsetRight = config.overlayInsetRight;
+    _overlayInsetBottom = config.overlayInsetBottom;
+    _overlaySafeAreaDebug = config.overlaySafeAreaDebug;
     if (_showCalendarEvents) {
       _checkCalendarPermission();
     }
@@ -428,6 +440,11 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     config.calendarUseEnhancedContrast = _calendarUseEnhancedContrast;
     config.calendarColor = _calendarColor;
     config.photoFit = _photoFit;
+    config.overlayInsetLeft = _overlayInsetLeft;
+    config.overlayInsetTop = _overlayInsetTop;
+    config.overlayInsetRight = _overlayInsetRight;
+    config.overlayInsetBottom = _overlayInsetBottom;
+    config.overlaySafeAreaDebug = _overlaySafeAreaDebug;
     
     // Display schedule settings
     config.scheduleEnabled = _scheduleEnabled;
@@ -578,6 +595,16 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 onCalendarSizeChanged: (value) => setState(() => _calendarSize = value),
                 onCalendarUseEnhancedContrastChanged: (value) => setState(() => _calendarUseEnhancedContrast = value),
                 onCalendarColorChanged: (value) => setState(() => _calendarColor = value),
+                overlayInsetLeft: _overlayInsetLeft,
+                overlayInsetTop: _overlayInsetTop,
+                overlayInsetRight: _overlayInsetRight,
+                overlayInsetBottom: _overlayInsetBottom,
+                overlaySafeAreaDebug: _overlaySafeAreaDebug,
+                onOverlayInsetLeftChanged: (value) => setState(() => _overlayInsetLeft = value),
+                onOverlayInsetTopChanged: (value) => setState(() => _overlayInsetTop = value),
+                onOverlayInsetRightChanged: (value) => setState(() => _overlayInsetRight = value),
+                onOverlayInsetBottomChanged: (value) => setState(() => _overlayInsetBottom = value),
+                onOverlaySafeAreaDebugChanged: (value) => setState(() => _overlaySafeAreaDebug = value),
                 buildSizeSelector: (size, onChanged) => _buildSizeSelector(size, onChanged),
                 buildPositionSelector: (pos, onChanged) => _buildPositionSelector(pos, onChanged),
                 buildColorSelector: (color, onChanged, label) => _buildColorSelector(color, onChanged, label),

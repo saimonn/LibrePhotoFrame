@@ -45,6 +45,17 @@ class OverlaySection extends StatelessWidget {
   final ValueChanged<bool> onCalendarUseEnhancedContrastChanged;
   final ValueChanged<String> onCalendarColorChanged;
 
+  final int overlayInsetLeft;
+  final int overlayInsetTop;
+  final int overlayInsetRight;
+  final int overlayInsetBottom;
+  final bool overlaySafeAreaDebug;
+  final ValueChanged<int> onOverlayInsetLeftChanged;
+  final ValueChanged<int> onOverlayInsetTopChanged;
+  final ValueChanged<int> onOverlayInsetRightChanged;
+  final ValueChanged<int> onOverlayInsetBottomChanged;
+  final ValueChanged<bool> onOverlaySafeAreaDebugChanged;
+
   final Widget Function(String, ValueChanged<String>) buildSizeSelector;
   final Widget Function(String, ValueChanged<String>) buildPositionSelector;
   final Widget Function(String, ValueChanged<String>, String) buildColorSelector;
@@ -90,6 +101,16 @@ class OverlaySection extends StatelessWidget {
     required this.onCalendarSizeChanged,
     required this.onCalendarUseEnhancedContrastChanged,
     required this.onCalendarColorChanged,
+    required this.overlayInsetLeft,
+    required this.overlayInsetTop,
+    required this.overlayInsetRight,
+    required this.overlayInsetBottom,
+    required this.overlaySafeAreaDebug,
+    required this.onOverlayInsetLeftChanged,
+    required this.onOverlayInsetTopChanged,
+    required this.onOverlayInsetRightChanged,
+    required this.onOverlayInsetBottomChanged,
+    required this.onOverlaySafeAreaDebugChanged,
     required this.buildSizeSelector,
     required this.buildPositionSelector,
     required this.buildColorSelector,
@@ -210,6 +231,30 @@ class OverlaySection extends StatelessWidget {
         const Divider(),
         const SizedBox(height: 16),
 
+        // === OVERLAY SAFE AREA ===
+        _buildSectionHeader(context, l10n.sectionOverlaySafeArea),
+        const SizedBox(height: 4),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(l10n.overlayInsetHint, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+        ),
+        const SizedBox(height: 8),
+        _buildInsetField(context, l10n.overlayInsetLeft, overlayInsetLeft, onOverlayInsetLeftChanged),
+        _buildInsetField(context, l10n.overlayInsetTop, overlayInsetTop, onOverlayInsetTopChanged),
+        _buildInsetField(context, l10n.overlayInsetRight, overlayInsetRight, onOverlayInsetRightChanged),
+        _buildInsetField(context, l10n.overlayInsetBottom, overlayInsetBottom, onOverlayInsetBottomChanged),
+        SwitchListTile(
+          title: Text(l10n.overlaySafeAreaDebug),
+          subtitle: Text(l10n.overlaySafeAreaDebugSubtitle),
+          secondary: const Icon(Icons.crop_free),
+          value: overlaySafeAreaDebug,
+          onChanged: onOverlaySafeAreaDebugChanged,
+        ),
+
+        const SizedBox(height: 24),
+        const Divider(),
+        const SizedBox(height: 16),
+
         // === CALENDAR SETTINGS ===
         _buildSectionHeader(context, l10n.sectionCalendar),
         const SizedBox(height: 8),
@@ -284,6 +329,26 @@ class OverlaySection extends StatelessWidget {
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
         color: Theme.of(context).colorScheme.primary,
         fontWeight: FontWeight.bold,
+      ),
+    );
+  }
+
+  Widget _buildInsetField(BuildContext context, String label, int value, ValueChanged<int> onChanged) {
+    return ListTile(
+      leading: const Icon(Icons.crop),
+      title: Text(label),
+      trailing: SizedBox(
+        width: 96,
+        child: TextFormField(
+          key: ValueKey('$label-$value'),
+          initialValue: value.toString(),
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(isDense: true, suffixText: 'px'),
+          onChanged: (v) {
+            final n = int.tryParse(v.trim());
+            if (n != null && n >= 0) onChanged(n);
+          },
+        ),
       ),
     );
   }

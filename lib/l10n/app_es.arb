@@ -283,4 +283,13 @@
   "textColorClock": "Clock Text Color",
   "textColorPhotoInfo": "Photo Info Text Color",
   "textColorCalendar": "Calendar Text Color"
+,
+  "sectionOverlaySafeArea": "Área segura de superposición",
+  "overlayInsetLeft": "Margen izquierdo (px)",
+  "overlayInsetTop": "Margen superior (px)",
+  "overlayInsetRight": "Margen derecho (px)",
+  "overlayInsetBottom": "Margen inferior (px)",
+  "overlayInsetHint": "Píxeles físicos para mantener las superposiciones dentro del marco visible (0 = ninguno)",
+  "overlaySafeAreaDebug": "Mostrar borde del área segura",
+  "overlaySafeAreaDebugSubtitle": "Dibuja un borde fino para verificar la alineación"
 }

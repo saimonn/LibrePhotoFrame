@@ -185,4 +185,16 @@ abstract class ConfigProvider extends ChangeNotifier {
 
   String get calendarColor; // Calendar text color
   set calendarColor(String value);
+
+  // Overlay safe area (passe-partout) in physical pixels
+  int get overlayInsetLeft;
+  set overlayInsetLeft(int value);
+  int get overlayInsetTop;
+  set overlayInsetTop(int value);
+  int get overlayInsetRight;
+  set overlayInsetRight(int value);
+  int get overlayInsetBottom;
+  set overlayInsetBottom(int value);
+  bool get overlaySafeAreaDebug;
+  set overlaySafeAreaDebug(bool value);
 }

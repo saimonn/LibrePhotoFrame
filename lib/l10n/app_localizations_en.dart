@@ -679,4 +679,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textColorCalendar => 'Calendar Text Color';
+
+  @override
+  String get sectionOverlaySafeArea => 'Overlay Safe Area';
+
+  @override
+  String get overlayInsetLeft => 'Left inset (px)';
+
+  @override
+  String get overlayInsetTop => 'Top inset (px)';
+
+  @override
+  String get overlayInsetRight => 'Right inset (px)';
+
+  @override
+  String get overlayInsetBottom => 'Bottom inset (px)';
+
+  @override
+  String get overlayInsetHint => 'Physical pixels to keep overlays inside the visible frame (0 = none)';
+
+  @override
+  String get overlaySafeAreaDebug => 'Show safe area border';
+
+  @override
+  String get overlaySafeAreaDebugSubtitle => 'Draw a thin border to verify overlay alignment';
 }

@@ -283,4 +283,13 @@
   "textColorClock": "Clock Text Color",
   "textColorPhotoInfo": "Photo Info Text Color",
   "textColorCalendar": "Calendar Text Color"
+,
+  "sectionOverlaySafeArea": "Overlay Safe Area",
+  "overlayInsetLeft": "Left inset (px)",
+  "overlayInsetTop": "Top inset (px)",
+  "overlayInsetRight": "Right inset (px)",
+  "overlayInsetBottom": "Bottom inset (px)",
+  "overlayInsetHint": "Physical pixels to keep overlays inside the visible frame (0 = none)",
+  "overlaySafeAreaDebug": "Show safe area border",
+  "overlaySafeAreaDebugSubtitle": "Draw a thin border to verify overlay alignment"
 }
