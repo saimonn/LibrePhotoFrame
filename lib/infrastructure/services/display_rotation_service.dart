@@ -15,9 +15,20 @@ class DisplayRotationService {
 
     try {
       final rotation = await _channel.invokeMethod<int>('getRotation') ?? 0;
-      return rotation == 90 || rotation == 180 || rotation == 270
-          ? rotation
-          : 0;
+      switch (rotation) {
+        case 1:
+        case 90:
+          return 90;
+        case 2:
+        case 180:
+          return 180;
+        case 3:
+        case 270:
+          return 270;
+        case 0:
+        default:
+          return 0;
+      }
     } catch (e) {
       debugPrint('Error reading display rotation: $e');
       return 0;
