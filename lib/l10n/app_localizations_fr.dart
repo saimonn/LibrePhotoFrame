@@ -703,7 +703,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get overlayInsetBottom => 'Marge basse (px)';
 
   @override
-  String get overlayInsetHint => 'Pixels physiques depuis les bords natifs de l\'écran de la tablette (0 = aucun)';
+  String get overlayInsetHint =>
+      "Pixels physiques depuis les bords natifs de l'écran de la tablette. Garde le contenu dans un passe-partout (0 = aucun)";
+
+  @override
+  String get overlaySafeAreaAppliesToPhoto => 'Appliquer aussi à la photo';
+
+  @override
+  String get overlaySafeAreaAppliesToPhotoSubtitle =>
+      'Réduit la photo à la zone sûre, pas seulement les superpositions';
 
   @override
   String get overlaySafeAreaDebug => 'Afficher la bordure de zone sûre';

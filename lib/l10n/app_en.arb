@@ -282,14 +282,15 @@
   "textColor": "Text Color",
   "textColorClock": "Clock Text Color",
   "textColorPhotoInfo": "Photo Info Text Color",
-  "textColorCalendar": "Calendar Text Color"
-,
-  "sectionOverlaySafeArea": "Overlay Safe Area",
+  "textColorCalendar": "Calendar Text Color",
+  "sectionOverlaySafeArea": "Display safe area",
   "overlayInsetLeft": "Left inset (px)",
   "overlayInsetTop": "Top inset (px)",
   "overlayInsetRight": "Right inset (px)",
   "overlayInsetBottom": "Bottom inset (px)",
-  "overlayInsetHint": "Physical pixels from the tablet's native display edges (0 = none)",
+  "overlayInsetHint": "Physical pixels from the tablet's native display edges. Keeps content inside a passe-partout (0 = none)",
   "overlaySafeAreaDebug": "Show safe area border",
-  "overlaySafeAreaDebugSubtitle": "Draw a thin border to verify overlay alignment"
+  "overlaySafeAreaDebugSubtitle": "Draw a thin border to verify overlay alignment",
+  "overlaySafeAreaAppliesToPhoto": "Also apply to photo",
+  "overlaySafeAreaAppliesToPhotoSubtitle": "Shrink the photo to the safe area, not just the overlays"
 }

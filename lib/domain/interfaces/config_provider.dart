@@ -195,6 +195,8 @@ abstract class ConfigProvider extends ChangeNotifier {
   set overlayInsetRight(int value);
   int get overlayInsetBottom;
   set overlayInsetBottom(int value);
+  bool get overlaySafeAreaAppliesToPhoto;
+  set overlaySafeAreaAppliesToPhoto(bool value);
   bool get overlaySafeAreaDebug;
   set overlaySafeAreaDebug(bool value);
 }

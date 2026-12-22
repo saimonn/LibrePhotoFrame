@@ -689,7 +689,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get textColorCalendar => 'Calendar Text Color';
 
   @override
-  String get sectionOverlaySafeArea => 'Área segura de superposición';
+  String get sectionOverlaySafeArea => 'Área segura de pantalla';
 
   @override
   String get overlayInsetLeft => 'Margen izquierdo (px)';
@@ -704,7 +704,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get overlayInsetBottom => 'Margen inferior (px)';
 
   @override
-  String get overlayInsetHint => 'Píxeles físicos desde los bordes nativos de la pantalla de la tableta (0 = ninguno)';
+  String get overlayInsetHint =>
+      'Píxeles físicos desde los bordes nativos de la pantalla de la tableta. Mantiene el contenido dentro de un paspartú (0 = ninguno)';
+
+  @override
+  String get overlaySafeAreaAppliesToPhoto => 'Aplicar también a la foto';
+
+  @override
+  String get overlaySafeAreaAppliesToPhotoSubtitle =>
+      'Reduce la foto al área segura, no solo las superposiciones';
 
   @override
   String get overlaySafeAreaDebug => 'Mostrar borde del área segura';

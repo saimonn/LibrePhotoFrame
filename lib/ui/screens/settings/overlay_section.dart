@@ -49,11 +49,13 @@ class OverlaySection extends StatelessWidget {
   final int overlayInsetTop;
   final int overlayInsetRight;
   final int overlayInsetBottom;
+  final bool overlaySafeAreaAppliesToPhoto;
   final bool overlaySafeAreaDebug;
   final ValueChanged<int> onOverlayInsetLeftChanged;
   final ValueChanged<int> onOverlayInsetTopChanged;
   final ValueChanged<int> onOverlayInsetRightChanged;
   final ValueChanged<int> onOverlayInsetBottomChanged;
+  final ValueChanged<bool> onOverlaySafeAreaAppliesToPhotoChanged;
   final ValueChanged<bool> onOverlaySafeAreaDebugChanged;
 
   final Widget Function(String, ValueChanged<String>) buildSizeSelector;
@@ -105,11 +107,13 @@ class OverlaySection extends StatelessWidget {
     required this.overlayInsetTop,
     required this.overlayInsetRight,
     required this.overlayInsetBottom,
+    required this.overlaySafeAreaAppliesToPhoto,
     required this.overlaySafeAreaDebug,
     required this.onOverlayInsetLeftChanged,
     required this.onOverlayInsetTopChanged,
     required this.onOverlayInsetRightChanged,
     required this.onOverlayInsetBottomChanged,
+    required this.onOverlaySafeAreaAppliesToPhotoChanged,
     required this.onOverlaySafeAreaDebugChanged,
     required this.buildSizeSelector,
     required this.buildPositionSelector,
@@ -243,6 +247,13 @@ class OverlaySection extends StatelessWidget {
         _buildInsetField(context, l10n.overlayInsetTop, overlayInsetTop, onOverlayInsetTopChanged),
         _buildInsetField(context, l10n.overlayInsetRight, overlayInsetRight, onOverlayInsetRightChanged),
         _buildInsetField(context, l10n.overlayInsetBottom, overlayInsetBottom, onOverlayInsetBottomChanged),
+        SwitchListTile(
+          title: Text(l10n.overlaySafeAreaAppliesToPhoto),
+          subtitle: Text(l10n.overlaySafeAreaAppliesToPhotoSubtitle),
+          secondary: const Icon(Icons.photo_size_select_large),
+          value: overlaySafeAreaAppliesToPhoto,
+          onChanged: onOverlaySafeAreaAppliesToPhotoChanged,
+        ),
         SwitchListTile(
           title: Text(l10n.overlaySafeAreaDebug),
           subtitle: Text(l10n.overlaySafeAreaDebugSubtitle),

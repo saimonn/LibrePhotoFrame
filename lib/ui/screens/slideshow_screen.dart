@@ -843,14 +843,7 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
   }
 
   /// Overlays constrained to the configured safe area (physical px insets).
-  List<Widget> _buildOverlayLayer(ConfigProvider config) {
-    final dpr = MediaQuery.of(context).devicePixelRatio;
-    final padding = OverlaySafeAreaInsets(
-      left: config.overlayInsetLeft,
-      top: config.overlayInsetTop,
-      right: config.overlayInsetRight,
-      bottom: config.overlayInsetBottom,
-    ).resolve(_displayRotation, dpr);
+  List<Widget> _buildOverlayLayer(ConfigProvider config, EdgeInsets padding) {
     final hasInsets = padding != EdgeInsets.zero;
     final showDebug = config.overlaySafeAreaDebug;
 
@@ -1038,6 +1031,16 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
       );
     }
 
+    final safeAreaPadding = OverlaySafeAreaInsets(
+      left: config.overlayInsetLeft,
+      top: config.overlayInsetTop,
+      right: config.overlayInsetRight,
+      bottom: config.overlayInsetBottom,
+    ).resolve(_displayRotation, devicePixelRatio);
+    final applySafeAreaToPhoto = config.overlaySafeAreaAppliesToPhoto && safeAreaPadding != EdgeInsets.zero;
+    Widget photoLayer(Widget child) =>
+        applySafeAreaToPhoto ? Padding(padding: safeAreaPadding, child: child) : child;
+
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -1070,7 +1073,7 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
                   ? const Offset(1.0, 0.0)  // Start from right
                   : const Offset(-1.0, 0.0); // Start from left
               
-              return SlideTransition(
+              return photoLayer(SlideTransition(
                 position: Tween<Offset>(
                   begin: beginOffset,
                   end: Offset.zero,
@@ -1079,18 +1082,18 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
                   curve: Curves.easeOutCubic,
                 )),
                 child: child,
-              );
+              ));
             } else {
               // Fade transition for auto-advance
-              return FadeTransition(
+              return photoLayer(FadeTransition(
                 opacity: slide.controller,
                 child: child,
-              );
+              ));
             }
           }).toList(),
 
           // 2-4. Overlays constrained to the configured safe area (passe-partout).
-          ..._buildOverlayLayer(config),
+          ..._buildOverlayLayer(config, safeAreaPadding),
 
           // 5. Touch Layer (Invisible, on top)
           Positioned.fill(

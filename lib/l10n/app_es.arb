@@ -282,14 +282,15 @@
   "textColor": "Text Color",
   "textColorClock": "Clock Text Color",
   "textColorPhotoInfo": "Photo Info Text Color",
-  "textColorCalendar": "Calendar Text Color"
-,
-  "sectionOverlaySafeArea": "Área segura de superposición",
+  "textColorCalendar": "Calendar Text Color",
+  "sectionOverlaySafeArea": "Área segura de pantalla",
   "overlayInsetLeft": "Margen izquierdo (px)",
   "overlayInsetTop": "Margen superior (px)",
   "overlayInsetRight": "Margen derecho (px)",
   "overlayInsetBottom": "Margen inferior (px)",
-  "overlayInsetHint": "Píxeles físicos desde los bordes nativos de la pantalla de la tableta (0 = ninguno)",
+  "overlayInsetHint": "Píxeles físicos desde los bordes nativos de la pantalla de la tableta. Mantiene el contenido dentro de un paspartú (0 = ninguno)",
   "overlaySafeAreaDebug": "Mostrar borde del área segura",
-  "overlaySafeAreaDebugSubtitle": "Dibuja un borde fino para verificar la alineación"
+  "overlaySafeAreaDebugSubtitle": "Dibuja un borde fino para verificar la alineación",
+  "overlaySafeAreaAppliesToPhoto": "Aplicar también a la foto",
+  "overlaySafeAreaAppliesToPhotoSubtitle": "Reduce la foto al área segura, no solo las superposiciones"
 }

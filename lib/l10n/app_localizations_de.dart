@@ -700,7 +700,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get overlayInsetBottom => 'Unterer Abstand (px)';
 
   @override
-  String get overlayInsetHint => 'Physische Pixel ab den nativen Displaykanten des Tablets (0 = keiner)';
+  String get overlayInsetHint =>
+      'Physische Pixel ab den nativen Displaykanten des Tablets. Hält Inhalte innerhalb eines Passepartouts (0 = keiner)';
+
+  @override
+  String get overlaySafeAreaAppliesToPhoto => 'Auch auf Foto anwenden';
+
+  @override
+  String get overlaySafeAreaAppliesToPhotoSubtitle =>
+      'Verkleinert das Foto auf den Sicherheitsbereich, nicht nur die Overlays';
 
   @override
   String get overlaySafeAreaDebug => 'Sicherheitsbereich-Rahmen anzeigen';

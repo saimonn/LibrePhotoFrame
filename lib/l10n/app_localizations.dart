@@ -1299,8 +1299,20 @@ abstract class AppLocalizations {
   /// No description provided for @sectionOverlaySafeArea.
   ///
   /// In en, this message translates to:
-  /// **'Overlay Safe Area'**
+  /// **'Display safe area'**
   String get sectionOverlaySafeArea;
+
+  /// No description provided for @overlaySafeAreaAppliesToPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Also apply to photo'**
+  String get overlaySafeAreaAppliesToPhoto;
+
+  /// No description provided for @overlaySafeAreaAppliesToPhotoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrink the photo to the safe area, not just the overlays'**
+  String get overlaySafeAreaAppliesToPhotoSubtitle;
 
   /// No description provided for @overlayInsetLeft.
   ///
@@ -1329,7 +1341,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayInsetHint.
   ///
   /// In en, this message translates to:
-  /// **'Physical pixels from the tablet's native display edges (0 = none)'**
+  /// **'Physical pixels from the tablet's native display edges. Keeps content inside a passe-partout (0 = none)'**
   String get overlayInsetHint;
 
   /// No description provided for @overlaySafeAreaDebug.

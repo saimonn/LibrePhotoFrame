@@ -744,6 +744,14 @@ class JsonConfigService extends ConfigProvider {
   }
 
   @override
+  bool get overlaySafeAreaAppliesToPhoto =>
+      _config['overlay_safe_area_applies_to_photo'] ?? false;
+  @override
+  set overlaySafeAreaAppliesToPhoto(bool value) {
+    _config['overlay_safe_area_applies_to_photo'] = value;
+  }
+
+  @override
   bool get overlaySafeAreaDebug => _config['overlay_safe_area_debug_border'] ?? false;
   @override
   set overlaySafeAreaDebug(bool value) {

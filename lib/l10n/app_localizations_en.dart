@@ -681,7 +681,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get textColorCalendar => 'Calendar Text Color';
 
   @override
-  String get sectionOverlaySafeArea => 'Overlay Safe Area';
+  String get sectionOverlaySafeArea => 'Display safe area';
 
   @override
   String get overlayInsetLeft => 'Left inset (px)';
@@ -696,7 +696,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get overlayInsetBottom => 'Bottom inset (px)';
 
   @override
-  String get overlayInsetHint => 'Physical pixels from the tablet\'s native display edges (0 = none)';
+  String get overlayInsetHint =>
+      "Physical pixels from the tablet's native display edges. Keeps content inside a passe-partout (0 = none)";
+
+  @override
+  String get overlaySafeAreaAppliesToPhoto => 'Also apply to photo';
+
+  @override
+  String get overlaySafeAreaAppliesToPhotoSubtitle =>
+      'Shrink the photo to the safe area, not just the overlays';
 
   @override
   String get overlaySafeAreaDebug => 'Show safe area border';

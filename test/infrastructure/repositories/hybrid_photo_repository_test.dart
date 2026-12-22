@@ -150,6 +150,10 @@ class FakeConfigProvider extends ChangeNotifier implements ConfigProvider {
   @override
   set overlayInsetBottom(int value) {}
   @override
+  bool get overlaySafeAreaAppliesToPhoto => false;
+  @override
+  set overlaySafeAreaAppliesToPhoto(bool value) {}
+  @override
   bool get overlaySafeAreaDebug => false;
   @override
   set overlaySafeAreaDebug(bool value) {}

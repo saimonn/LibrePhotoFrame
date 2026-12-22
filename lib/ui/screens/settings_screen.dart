@@ -102,6 +102,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
   late int _overlayInsetTop;
   late int _overlayInsetRight;
   late int _overlayInsetBottom;
+  late bool _overlaySafeAreaAppliesToPhoto;
   late bool _overlaySafeAreaDebug;
   
   // Display schedule settings
@@ -217,6 +218,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     _overlayInsetTop = config.overlayInsetTop;
     _overlayInsetRight = config.overlayInsetRight;
     _overlayInsetBottom = config.overlayInsetBottom;
+    _overlaySafeAreaAppliesToPhoto = config.overlaySafeAreaAppliesToPhoto;
     _overlaySafeAreaDebug = config.overlaySafeAreaDebug;
     if (_showCalendarEvents) {
       _checkCalendarPermission();
@@ -444,6 +446,7 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
     config.overlayInsetTop = _overlayInsetTop;
     config.overlayInsetRight = _overlayInsetRight;
     config.overlayInsetBottom = _overlayInsetBottom;
+    config.overlaySafeAreaAppliesToPhoto = _overlaySafeAreaAppliesToPhoto;
     config.overlaySafeAreaDebug = _overlaySafeAreaDebug;
     
     // Display schedule settings
@@ -599,11 +602,13 @@ class _SettingsScreenState extends State<SettingsScreen> with WidgetsBindingObse
                 overlayInsetTop: _overlayInsetTop,
                 overlayInsetRight: _overlayInsetRight,
                 overlayInsetBottom: _overlayInsetBottom,
+                overlaySafeAreaAppliesToPhoto: _overlaySafeAreaAppliesToPhoto,
                 overlaySafeAreaDebug: _overlaySafeAreaDebug,
                 onOverlayInsetLeftChanged: (value) => setState(() => _overlayInsetLeft = value),
                 onOverlayInsetTopChanged: (value) => setState(() => _overlayInsetTop = value),
                 onOverlayInsetRightChanged: (value) => setState(() => _overlayInsetRight = value),
                 onOverlayInsetBottomChanged: (value) => setState(() => _overlayInsetBottom = value),
+                onOverlaySafeAreaAppliesToPhotoChanged: (value) => setState(() => _overlaySafeAreaAppliesToPhoto = value),
                 onOverlaySafeAreaDebugChanged: (value) => setState(() => _overlaySafeAreaDebug = value),
                 buildSizeSelector: (size, onChanged) => _buildSizeSelector(size, onChanged),
                 buildPositionSelector: (pos, onChanged) => _buildPositionSelector(pos, onChanged),
