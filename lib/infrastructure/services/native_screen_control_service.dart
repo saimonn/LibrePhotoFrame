@@ -12,9 +12,32 @@ import 'package:flutter/services.dart';
 /// Requires Device Admin permission to be enabled by the user.
 class NativeScreenControlService {
   static const _channel = MethodChannel('io.github.saimonn.librephotoframe/screen_control');
-  
+  static final List<VoidCallback> _screenOnListeners = [];
+  static bool _initialized = false;
+
   /// Check if the platform supports native screen control.
   static bool get isSupported => Platform.isAndroid;
+
+  static void initialize() {
+    if (_initialized || !isSupported) return;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'onScreenOn') {
+        for (final listener in List<VoidCallback>.of(_screenOnListeners)) {
+          listener();
+        }
+      }
+    });
+    _initialized = true;
+  }
+
+  static void addScreenOnListener(VoidCallback listener) {
+    initialize();
+    _screenOnListeners.add(listener);
+  }
+
+  static void removeScreenOnListener(VoidCallback listener) {
+    _screenOnListeners.remove(listener);
+  }
   
   /// Check if Device Admin is enabled for this app.
   static Future<bool> isDeviceAdminEnabled() async {

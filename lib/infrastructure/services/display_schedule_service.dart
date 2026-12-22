@@ -22,6 +22,27 @@ class DisplaySchedule {
     required this.mode,
     this.enabled = true,
   });
+
+  /// Whether a hardware/native screen wake should start a temporary wake window.
+  ///
+  /// This mirrors the night-tap behavior: only during scheduled night mode,
+  /// only when a temporary wake duration is configured, and never when a wake
+  /// window is already active.
+  static bool shouldWakeForScreenOn({
+    required bool scheduleEnabled,
+    required int nightTapWakeMinutes,
+    required bool isNight,
+    required bool isDisplayOff,
+    required bool useNativeScreenOff,
+    required DateTime? wakeUntil,
+    DateTime? now,
+  }) {
+    if (!scheduleEnabled || nightTapWakeMinutes <= 0 || !isNight) return false;
+    if (!isDisplayOff && !useNativeScreenOff) return false;
+    final currentTime = now ?? DateTime.now();
+    if (wakeUntil != null && currentTime.isBefore(wakeUntil)) return false;
+    return true;
+  }
   
   /// Creates a night mode schedule (e.g., 22:00 - 07:00).
   factory DisplaySchedule.nightMode({

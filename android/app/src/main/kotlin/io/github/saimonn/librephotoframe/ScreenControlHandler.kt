@@ -3,9 +3,11 @@ package io.github.saimonn.librephotoframe
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.app.admin.DevicePolicyManager
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.PowerManager
 import android.util.Log
@@ -44,48 +46,86 @@ class ScreenControlHandler(private val context: Context) {
         ComponentName(context, ScreenAdminReceiver::class.java)
     }
 
+    private var methodChannel: MethodChannel? = null
+    private var screenOnReceiver: BroadcastReceiver? = null
+
     fun configureChannel(flutterEngine: FlutterEngine) {
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
-            when (call.method) {
-                "isDeviceAdminEnabled" -> {
-                    result.success(isDeviceAdminEnabled())
-                }
-                "requestDeviceAdmin" -> {
-                    requestDeviceAdmin()
-                    result.success(null)
-                }
-                "openDeviceAdminSettings" -> {
-                    openDeviceAdminSettings()
-                    result.success(null)
-                }
-                "turnScreenOff" -> {
-                    val success = turnScreenOff()
-                    result.success(success)
-                }
-                "scheduleWakeUp" -> {
-                    val wakeTimeMillis = call.argument<Long>("wakeTimeMillis")
-                    if (wakeTimeMillis != null) {
-                        scheduleWakeUp(wakeTimeMillis)
+        methodChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).apply {
+            setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "isDeviceAdminEnabled" -> {
+                        result.success(isDeviceAdminEnabled())
+                    }
+                    "requestDeviceAdmin" -> {
+                        requestDeviceAdmin()
+                        result.success(null)
+                    }
+                    "openDeviceAdminSettings" -> {
+                        openDeviceAdminSettings()
+                        result.success(null)
+                    }
+                    "turnScreenOff" -> {
+                        val success = turnScreenOff()
+                        result.success(success)
+                    }
+                    "scheduleWakeUp" -> {
+                        val wakeTimeMillis = call.argument<Long>("wakeTimeMillis")
+                        if (wakeTimeMillis != null) {
+                            scheduleWakeUp(wakeTimeMillis)
+                            result.success(true)
+                        } else {
+                            result.error("INVALID_ARGUMENT", "wakeTimeMillis is required", null)
+                        }
+                    }
+                    "cancelScheduledWakeUp" -> {
+                        cancelScheduledWakeUp()
                         result.success(true)
-                    } else {
-                        result.error("INVALID_ARGUMENT", "wakeTimeMillis is required", null)
+                    }
+                    "wakeScreenNow" -> {
+                        wakeScreenNow()
+                        result.success(true)
+                    }
+                    "isScreenOn" -> {
+                        result.success(powerManager.isInteractive)
+                    }
+                    else -> {
+                        result.notImplemented()
                     }
                 }
-                "cancelScheduledWakeUp" -> {
-                    cancelScheduledWakeUp()
-                    result.success(true)
-                }
-                "wakeScreenNow" -> {
-                    wakeScreenNow()
-                    result.success(true)
-                }
-                "isScreenOn" -> {
-                    result.success(powerManager.isInteractive)
-                }
-                else -> {
-                    result.notImplemented()
-                }
             }
+        }
+
+        registerScreenOnReceiver()
+    }
+
+    fun dispose() {
+        unregisterScreenOnReceiver()
+        methodChannel?.setMethodCallHandler(null)
+        methodChannel = null
+    }
+
+    private fun registerScreenOnReceiver() {
+        if (screenOnReceiver != null) return
+
+        screenOnReceiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                if (intent?.action != Intent.ACTION_SCREEN_ON) return
+                Log.d(TAG, "Received ACTION_SCREEN_ON")
+                methodChannel?.invokeMethod("onScreenOn", null)
+            }
+        }
+
+        context.registerReceiver(screenOnReceiver, IntentFilter(Intent.ACTION_SCREEN_ON))
+    }
+
+    private fun unregisterScreenOnReceiver() {
+        val receiver = screenOnReceiver ?: return
+        try {
+            context.unregisterReceiver(receiver)
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to unregister screen-on receiver: ${e.message}")
+        } finally {
+            screenOnReceiver = null
         }
     }
 

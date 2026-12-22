@@ -20,6 +20,7 @@ import '../../domain/models/calendar_event.dart';
 import '../../domain/services/photo_pair_layout.dart';
 import '../../infrastructure/services/photo_dimensions_service.dart';
 import '../../infrastructure/services/display_rotation_service.dart';
+import '../../infrastructure/services/display_schedule_service.dart';
 import '../../infrastructure/repositories/hybrid_photo_repository.dart';
 import '../widgets/photo_slide.dart';
 import '../widgets/clock_overlay.dart';
@@ -135,6 +136,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
     );
     // Register lifecycle observer
     WidgetsBinding.instance.addObserver(this);
+    NativeScreenControlService.addScreenOnListener(_handleNativeScreenWake);
 
     // Apply configured screen orientation
     final config = context.read<ConfigProvider>();
@@ -358,6 +360,39 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
       _applyScheduleState();
     });
     await _restoreDisplay();
+  }
+
+  void _handleNativeScreenWake() {
+    if (!mounted || _isPaused) return;
+    unawaited(_handleNativeScreenWakeAsync());
+  }
+
+  Future<void> _handleNativeScreenWakeAsync() async {
+    final config = context.read<ConfigProvider>();
+    final now = DateTime.now();
+    final decision = DisplaySchedule.shouldWakeForScreenOn(
+      scheduleEnabled: config.scheduleEnabled,
+      nightTapWakeMinutes: config.nightTapWakeMinutes,
+      isNight: _isNightAt(now, config),
+      isDisplayOff: _isDisplayOff,
+      useNativeScreenOff: config.useNativeScreenOff && NativeScreenControlService.isSupported,
+      wakeUntil: _wakeUntil,
+      now: now,
+    );
+    if (!decision) return;
+
+    debugPrint('📺 Native screen wake during night mode - starting temporary wake');
+    await _wakeOnTap();
+  }
+
+  bool _isNightAt(DateTime now, ConfigProvider config) {
+    final dayStart = DateTime(now.year, now.month, now.day, config.dayStartHour, config.dayStartMinute);
+    final nightStart = _effectiveNightStartFor(now, config);
+
+    if (nightStart.isAfter(dayStart)) {
+      return now.isBefore(dayStart) || !now.isBefore(nightStart);
+    }
+    return !now.isBefore(nightStart) && now.isBefore(dayStart);
   }
   
   /// Apply current schedule state (day/night) based on time
@@ -948,6 +983,7 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
   void dispose() {
     // Remove lifecycle observer
     WidgetsBinding.instance.removeObserver(this);
+    NativeScreenControlService.removeScreenOnListener(_handleNativeScreenWake);
     
     // Remove config listener
     try {

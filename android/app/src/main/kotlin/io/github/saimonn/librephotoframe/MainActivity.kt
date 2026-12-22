@@ -62,4 +62,11 @@ class MainActivity : FlutterActivity() {
         super.onStop()
         isRunning = false
     }
+
+    override fun onDestroy() {
+        if (::screenControlHandler.isInitialized) {
+            screenControlHandler.dispose()
+        }
+        super.onDestroy()
+    }
 }
