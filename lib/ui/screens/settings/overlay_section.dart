@@ -351,7 +351,7 @@ class OverlaySection extends StatelessWidget {
       trailing: SizedBox(
         width: 96,
         child: TextFormField(
-          key: ValueKey('$label-$value'),
+          key: ValueKey(label),
           initialValue: value.toString(),
           keyboardType: TextInputType.number,
           decoration: const InputDecoration(isDense: true, suffixText: 'px'),
