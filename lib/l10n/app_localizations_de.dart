@@ -624,7 +624,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get tapCenterToOpenSettings =>
-      'Tippe auf die Bildschirmmitte um Einstellungen zu öffnen';
+      'Tippe auf die Bildschirmmitte um die Schnellsteuerung zu öffnen';
+
+  @override
+  String get quickNavPause => 'Pause';
+
+  @override
+  String get quickNavResume => 'Fortsetzen';
+
+  @override
+  String get quickNavPrevious => 'Zurück';
+
+  @override
+  String get quickNavNext => 'Weiter';
+
+  @override
+  String get quickNavPhotoOrder => 'Fotoreihenfolge';
+
+  @override
+  String get quickNavDualMode => 'Zwei Bilder';
+
+  @override
+  String get quickNavSingleMode => 'Einzelbild';
 
   @override
   String get screenOrientation => 'Bildschirmausrichtung';
@@ -685,7 +706,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get textColorCalendar => 'Calendar Text Color';
 
   @override
-  String get sectionOverlaySafeArea => 'Overlay-Sicherheitsbereich';
+  String get sectionOverlaySafeArea => 'Display-Sicherheitsbereich';
 
   @override
   String get overlayInsetLeft => 'Linker Abstand (px)';
@@ -704,15 +725,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Physische Pixel ab den nativen Displaykanten des Tablets. Hält Inhalte innerhalb eines Passepartouts (0 = keiner)';
 
   @override
+  String get overlaySafeAreaDebug => 'Sicherheitsbereich-Rahmen anzeigen';
+
+  @override
+  String get overlaySafeAreaDebugSubtitle =>
+      'Zeichnet einen dünnen Rahmen zur Ausrichtungsprüfung';
+
+  @override
   String get overlaySafeAreaAppliesToPhoto => 'Auch auf Foto anwenden';
 
   @override
   String get overlaySafeAreaAppliesToPhotoSubtitle =>
       'Verkleinert das Foto auf den Sicherheitsbereich, nicht nur die Overlays';
-
-  @override
-  String get overlaySafeAreaDebug => 'Sicherheitsbereich-Rahmen anzeigen';
-
-  @override
-  String get overlaySafeAreaDebugSubtitle => 'Zeichnet einen dünnen Rahmen zur Ausrichtungsprüfung';
 }

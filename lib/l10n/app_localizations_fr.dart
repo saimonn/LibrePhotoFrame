@@ -627,7 +627,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tapCenterToOpenSettings =>
-      'Touchez le centre de l\'écran pour ouvrir les paramètres';
+      'Touchez le centre de l\'écran pour ouvrir les commandes rapides';
+
+  @override
+  String get quickNavPause => 'Pause';
+
+  @override
+  String get quickNavResume => 'Reprendre';
+
+  @override
+  String get quickNavPrevious => 'Précédent';
+
+  @override
+  String get quickNavNext => 'Suivant';
+
+  @override
+  String get quickNavPhotoOrder => 'Ordre des photos';
+
+  @override
+  String get quickNavDualMode => 'Double photo';
+
+  @override
+  String get quickNavSingleMode => 'Photo unique';
 
   @override
   String get screenOrientation => 'Orientation de l\'écran';
@@ -688,7 +709,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get textColorCalendar => 'Calendar Text Color';
 
   @override
-  String get sectionOverlaySafeArea => 'Zone sûre des superpositions';
+  String get sectionOverlaySafeArea => 'Zone sûre de l\'affichage';
 
   @override
   String get overlayInsetLeft => 'Marge gauche (px)';
@@ -704,7 +725,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get overlayInsetHint =>
-      "Pixels physiques depuis les bords natifs de l'écran de la tablette. Garde le contenu dans un passe-partout (0 = aucun)";
+      'Pixels physiques depuis les bords natifs de l\'écran de la tablette. Garde le contenu dans un passe-partout (0 = aucun)';
+
+  @override
+  String get overlaySafeAreaDebug => 'Afficher la bordure de zone sûre';
+
+  @override
+  String get overlaySafeAreaDebugSubtitle =>
+      'Dessine une fine bordure pour vérifier l\'alignement';
 
   @override
   String get overlaySafeAreaAppliesToPhoto => 'Appliquer aussi à la photo';
@@ -712,10 +740,4 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get overlaySafeAreaAppliesToPhotoSubtitle =>
       'Réduit la photo à la zone sûre, pas seulement les superpositions';
-
-  @override
-  String get overlaySafeAreaDebug => 'Afficher la bordure de zone sûre';
-
-  @override
-  String get overlaySafeAreaDebugSubtitle => "Dessine une fine bordure pour vérifier l'alignement";
 }

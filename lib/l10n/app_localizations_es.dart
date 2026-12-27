@@ -628,7 +628,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get tapCenterToOpenSettings =>
-      'Toca el centro de la pantalla para abrir los ajustes';
+      'Toca el centro de la pantalla para abrir los controles rápidos';
+
+  @override
+  String get quickNavPause => 'Pausa';
+
+  @override
+  String get quickNavResume => 'Reanudar';
+
+  @override
+  String get quickNavPrevious => 'Anterior';
+
+  @override
+  String get quickNavNext => 'Siguiente';
+
+  @override
+  String get quickNavPhotoOrder => 'Orden de fotos';
+
+  @override
+  String get quickNavDualMode => 'Doble foto';
+
+  @override
+  String get quickNavSingleMode => 'Foto única';
 
   @override
   String get screenOrientation => 'Orientación de la pantalla';
@@ -708,15 +729,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Píxeles físicos desde los bordes nativos de la pantalla de la tableta. Mantiene el contenido dentro de un paspartú (0 = ninguno)';
 
   @override
+  String get overlaySafeAreaDebug => 'Mostrar borde del área segura';
+
+  @override
+  String get overlaySafeAreaDebugSubtitle =>
+      'Dibuja un borde fino para verificar la alineación';
+
+  @override
   String get overlaySafeAreaAppliesToPhoto => 'Aplicar también a la foto';
 
   @override
   String get overlaySafeAreaAppliesToPhotoSubtitle =>
       'Reduce la foto al área segura, no solo las superposiciones';
-
-  @override
-  String get overlaySafeAreaDebug => 'Mostrar borde del área segura';
-
-  @override
-  String get overlaySafeAreaDebugSubtitle => 'Dibuja un borde fino para verificar la alineación';
 }

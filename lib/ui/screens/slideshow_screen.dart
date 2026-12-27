@@ -86,6 +86,10 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
   
   // App lifecycle state
   bool _isPaused = false;
+
+  // User-triggered slideshow pause from the quick navigation menu
+  final ValueNotifier<bool> _userPausedNotifier = ValueNotifier<bool>(false);
+  bool get _userPaused => _userPausedNotifier.value;
   
   // Custom Stack for Transitions
   final List<_SlideItem> _slides = [];
@@ -274,8 +278,8 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
     debugPrint('▶️ App resumed - restarting timers and wakelock');
     _enableWakelock();
     
-    // Restart slideshow timer if we have photos
-    if (_currentPhoto != null) {
+    // Restart slideshow timer if we have photos and the user did not pause it
+    if (_currentPhoto != null && !_userPaused) {
       _slideTimer.resume();
     }
      
@@ -558,6 +562,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
   }
 
   void _startTimer() {
+    if (_userPaused) return;
     final config = context.read<ConfigProvider>();
     _slideTimer.reschedule(Duration(seconds: config.slideDurationSeconds));
     _slideTimer.start();
@@ -607,6 +612,58 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
       // Restart timer when returning from settings
       _startTimer();
     });
+  }
+
+  void _toggleUserPause() {
+    final paused = !_userPaused;
+    _userPausedNotifier.value = paused;
+    if (paused) {
+      _slideTimer.pause();
+    } else if (!_isPaused) {
+      _startTimer();
+    }
+  }
+
+  Future<void> _updatePhotoOrder(String order) async {
+    final config = context.read<ConfigProvider>();
+    if (config.photoOrder == order) return;
+    config.photoOrder = order;
+    await config.save();
+  }
+
+  Future<void> _toggleDualMode() async {
+    final config = context.read<ConfigProvider>();
+    config.pairPhotosEnabled = !config.pairPhotosEnabled;
+    await config.save();
+  }
+
+  Future<void> _openQuickNavigation() async {
+    _slideTimer.stop();
+
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (dialogContext) => _QuickNavigationMenu(
+        paused: _userPausedNotifier,
+        onPauseToggle: _toggleUserPause,
+        onPrevious: () => _manualNavigation(false),
+        onNext: () => _manualNavigation(true),
+        onSelectPhotoOrder: _updatePhotoOrder,
+        onToggleDualMode: _toggleDualMode,
+        onOpenSettings: () {
+          Navigator.of(dialogContext).pop();
+          Future<void>.delayed(Duration.zero, () {
+            if (mounted) _openSettings();
+          });
+        },
+      ),
+    );
+
+    if (!mounted) return;
+    SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+    final config = context.read<ConfigProvider>();
+    SystemChrome.setPreferredOrientations(_getDeviceOrientations(config.screenOrientation));
+    _startTimer();
   }
 
   /// Resolves pixel dimensions for a bounded pool of photos in the background.
@@ -1003,6 +1060,7 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
     _photoDimensions.dispose();
     _enrichmentController.dispose();
     _slideTimer.dispose();
+    _userPausedNotifier.dispose();
     for (var slide in _slides) {
       slide.controller.dispose();
     }
@@ -1151,8 +1209,8 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
                   debugPrint("Action: Tap Previous");
                   _manualNavigation(false); // Left 25% -> Previous
                 } else {
-                  debugPrint("Action: Open Settings");
-                  _openSettings();
+                  debugPrint("Action: Open Quick Navigation");
+                  _openQuickNavigation();
                 }
               },
               onHorizontalDragEnd: (details) {
@@ -1287,3 +1345,221 @@ class _SlideItem {
 
 /// Direction for slide animation
 enum SlideDirection { left, right }
+
+class _QuickNavigationMenu extends StatelessWidget {
+  const _QuickNavigationMenu({
+    required this.paused,
+    required this.onPauseToggle,
+    required this.onPrevious,
+    required this.onNext,
+    required this.onSelectPhotoOrder,
+    required this.onToggleDualMode,
+    required this.onOpenSettings,
+  });
+
+  final ValueListenable<bool> paused;
+  final VoidCallback onPauseToggle;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+  final Future<void> Function(String order) onSelectPhotoOrder;
+  final Future<void> Function() onToggleDualMode;
+  final VoidCallback onOpenSettings;
+
+  static const List<(IconData, String)> _photoOrders = [
+    (Icons.casino, 'random'),
+    (Icons.photo_camera, 'exif'),
+    (Icons.add, 'creation'),
+    (Icons.update, 'modification'),
+  ];
+
+  String _photoOrderLabel(AppLocalizations l10n, String order) {
+    switch (order) {
+      case 'exif':
+        return l10n.photoOrderExif;
+      case 'creation':
+        return l10n.photoOrderCreation;
+      case 'modification':
+        return l10n.photoOrderModification;
+      case 'random':
+      default:
+        return l10n.photoOrderRandom;
+    }
+  }
+
+  Future<void> _showPhotoOrderPicker(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
+    await showDialog<void>(
+      context: context,
+      barrierColor: Colors.black54,
+      builder: (pickerContext) => SimpleDialog(
+        title: Text(l10n.photoOrder),
+        children: [
+          for (final entry in _photoOrders)
+            SimpleDialogOption(
+              onPressed: () {
+                Navigator.of(pickerContext).pop();
+                unawaited(onSelectPhotoOrder(entry.$2));
+              },
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(
+                  children: [
+                    Icon(entry.$1, size: 28),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(
+                        _photoOrderLabel(l10n, entry.$2),
+                        style: const TextStyle(fontSize: 18),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final config = context.watch<ConfigProvider>();
+    final isDual = config.pairPhotosEnabled;
+    const buttonColor = Color.fromRGBO(255, 255, 255, 0.12);
+
+    return Dialog(
+      backgroundColor: const Color.fromRGBO(20, 20, 20, 0.94),
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: ValueListenableBuilder<bool>(
+                    valueListenable: paused,
+                    builder: (context, isPaused, _) => _QuickNavButton(
+                      icon: isPaused ? Icons.play_arrow : Icons.pause,
+                      label: isPaused ? l10n.quickNavResume : l10n.quickNavPause,
+                      backgroundColor: buttonColor,
+                      onPressed: onPauseToggle,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _QuickNavButton(
+                    icon: Icons.skip_previous,
+                    label: l10n.quickNavPrevious,
+                    backgroundColor: buttonColor,
+                    onPressed: onPrevious,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _QuickNavButton(
+                    icon: Icons.skip_next,
+                    label: l10n.quickNavNext,
+                    backgroundColor: buttonColor,
+                    onPressed: onNext,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: _QuickNavButton(
+                    icon: Icons.shuffle,
+                    label: l10n.quickNavPhotoOrder,
+                    subtitle: _photoOrderLabel(l10n, config.photoOrder),
+                    backgroundColor: buttonColor,
+                    onPressed: () => _showPhotoOrderPicker(context),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _QuickNavButton(
+                    icon: Icons.settings,
+                    label: l10n.settings,
+                    backgroundColor: buttonColor,
+                    onPressed: onOpenSettings,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _QuickNavButton(
+                    icon: isDual ? Icons.view_column : Icons.photo,
+                    label: isDual ? l10n.quickNavDualMode : l10n.quickNavSingleMode,
+                    backgroundColor: buttonColor,
+                    onPressed: onToggleDualMode,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _QuickNavButton extends StatelessWidget {
+  const _QuickNavButton({
+    required this.icon,
+    required this.label,
+    required this.backgroundColor,
+    required this.onPressed,
+    this.subtitle,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? subtitle;
+  final Color backgroundColor;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return ElevatedButton(
+      onPressed: onPressed,
+      style: ElevatedButton.styleFrom(
+        backgroundColor: backgroundColor,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(0, 104),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 36),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+          ),
+          if (subtitle != null) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 12, color: Color.fromRGBO(255, 255, 255, 0.72)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}

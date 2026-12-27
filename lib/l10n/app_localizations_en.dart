@@ -620,7 +620,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noPhotosFound => 'No photos found';
 
   @override
-  String get tapCenterToOpenSettings => 'Tap center of screen to open settings';
+  String get tapCenterToOpenSettings =>
+      'Tap center of screen to open quick controls';
+
+  @override
+  String get quickNavPause => 'Pause';
+
+  @override
+  String get quickNavResume => 'Resume';
+
+  @override
+  String get quickNavPrevious => 'Previous';
+
+  @override
+  String get quickNavNext => 'Next';
+
+  @override
+  String get quickNavPhotoOrder => 'Photo order';
+
+  @override
+  String get quickNavDualMode => 'Dual picture';
+
+  @override
+  String get quickNavSingleMode => 'Single picture';
 
   @override
   String get screenOrientation => 'Screen Orientation';
@@ -697,7 +719,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get overlayInsetHint =>
-      "Physical pixels from the tablet's native display edges. Keeps content inside a passe-partout (0 = none)";
+      'Physical pixels from the tablet\'s native display edges. Keeps content inside a passe-partout (0 = none)';
+
+  @override
+  String get overlaySafeAreaDebug => 'Show safe area border';
+
+  @override
+  String get overlaySafeAreaDebugSubtitle =>
+      'Draw a thin border to verify overlay alignment';
 
   @override
   String get overlaySafeAreaAppliesToPhoto => 'Also apply to photo';
@@ -705,10 +734,4 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get overlaySafeAreaAppliesToPhotoSubtitle =>
       'Shrink the photo to the safe area, not just the overlays';
-
-  @override
-  String get overlaySafeAreaDebug => 'Show safe area border';
-
-  @override
-  String get overlaySafeAreaDebugSubtitle => 'Draw a thin border to verify overlay alignment';
 }

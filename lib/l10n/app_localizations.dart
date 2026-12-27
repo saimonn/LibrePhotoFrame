@@ -1179,8 +1179,50 @@ abstract class AppLocalizations {
   /// No description provided for @tapCenterToOpenSettings.
   ///
   /// In en, this message translates to:
-  /// **'Tap center of screen to open settings'**
+  /// **'Tap center of screen to open quick controls'**
   String get tapCenterToOpenSettings;
+
+  /// No description provided for @quickNavPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get quickNavPause;
+
+  /// No description provided for @quickNavResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get quickNavResume;
+
+  /// No description provided for @quickNavPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get quickNavPrevious;
+
+  /// No description provided for @quickNavNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get quickNavNext;
+
+  /// No description provided for @quickNavPhotoOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo order'**
+  String get quickNavPhotoOrder;
+
+  /// No description provided for @quickNavDualMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Dual picture'**
+  String get quickNavDualMode;
+
+  /// No description provided for @quickNavSingleMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Single picture'**
+  String get quickNavSingleMode;
 
   /// No description provided for @screenOrientation.
   ///
@@ -1302,18 +1344,6 @@ abstract class AppLocalizations {
   /// **'Display safe area'**
   String get sectionOverlaySafeArea;
 
-  /// No description provided for @overlaySafeAreaAppliesToPhoto.
-  ///
-  /// In en, this message translates to:
-  /// **'Also apply to photo'**
-  String get overlaySafeAreaAppliesToPhoto;
-
-  /// No description provided for @overlaySafeAreaAppliesToPhotoSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Shrink the photo to the safe area, not just the overlays'**
-  String get overlaySafeAreaAppliesToPhotoSubtitle;
-
   /// No description provided for @overlayInsetLeft.
   ///
   /// In en, this message translates to:
@@ -1341,7 +1371,7 @@ abstract class AppLocalizations {
   /// No description provided for @overlayInsetHint.
   ///
   /// In en, this message translates to:
-  /// **'Physical pixels from the tablet's native display edges. Keeps content inside a passe-partout (0 = none)'**
+  /// **'Physical pixels from the tablet\'s native display edges. Keeps content inside a passe-partout (0 = none)'**
   String get overlayInsetHint;
 
   /// No description provided for @overlaySafeAreaDebug.
@@ -1355,6 +1385,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Draw a thin border to verify overlay alignment'**
   String get overlaySafeAreaDebugSubtitle;
+
+  /// No description provided for @overlaySafeAreaAppliesToPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Also apply to photo'**
+  String get overlaySafeAreaAppliesToPhoto;
+
+  /// No description provided for @overlaySafeAreaAppliesToPhotoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrink the photo to the safe area, not just the overlays'**
+  String get overlaySafeAreaAppliesToPhotoSubtitle;
 }
 
 class _AppLocalizationsDelegate
