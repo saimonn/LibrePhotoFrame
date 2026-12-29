@@ -389,15 +389,20 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
     await _wakeOnTap();
   }
 
-  bool _isNightAt(DateTime now, ConfigProvider config) {
-    final dayStart = DateTime(now.year, now.month, now.day, config.dayStartHour, config.dayStartMinute);
-    final nightStart = _effectiveNightStartFor(now, config);
-
-    if (nightStart.isAfter(dayStart)) {
-      return now.isBefore(dayStart) || !now.isBefore(nightStart);
-    }
-    return !now.isBefore(nightStart) && now.isBefore(dayStart);
+  DisplayWindow _displayWindowAt(DateTime now, ConfigProvider config) {
+    return resolveDisplayWindow(
+      now: now,
+      dayStartHour: config.dayStartHour,
+      dayStartMinute: config.dayStartMinute,
+      nightStartHour: config.nightStartHour,
+      nightStartMinute: config.nightStartMinute,
+      fridaySaturdayNightStartHour: config.fridaySaturdayNightStartHour,
+      fridaySaturdayNightStartMinute: config.fridaySaturdayNightStartMinute,
+    );
   }
+
+  bool _isNightAt(DateTime now, ConfigProvider config) =>
+      _displayWindowAt(now, config).isNight;
   
   /// Apply current schedule state (day/night) based on time
   Future<void> _applyScheduleState() async {
@@ -405,32 +410,9 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
     if (!config.scheduleEnabled) return;
     
     final now = DateTime.now();
-    final dayStart = DateTime(now.year, now.month, now.day, config.dayStartHour, config.dayStartMinute);
-    final nightStart = _effectiveNightStartFor(now, config);
-    
-    // Determine if we're in day or night mode
-    bool isNight;
-    DateTime nextTransition;
-    
-    if (nightStart.isAfter(dayStart)) {
-      // Normal case: day is before night (e.g., 8:00 - 22:00)
-      isNight = now.isBefore(dayStart) || !now.isBefore(nightStart);
-      if (isNight) {
-        // We're in night mode, next transition is day start
-        nextTransition = now.isBefore(dayStart) ? dayStart : dayStart.add(const Duration(days: 1));
-      } else {
-        // We're in day mode, next transition is night start
-        nextTransition = nightStart;
-      }
-    } else {
-      // Inverted case: night starts before day (e.g., 22:00 - 8:00 next day)
-      isNight = !now.isBefore(nightStart) && now.isBefore(dayStart);
-      if (isNight) {
-        nextTransition = dayStart;
-      } else {
-        nextTransition = nightStart;
-      }
-    }
+    final window = _displayWindowAt(now, config);
+    final isNight = window.isNight;
+    final nextTransition = window.nextTransition;
     
     if (_wakeUntil != null) {
       if (isNight && now.isBefore(_wakeUntil!)) return;
@@ -478,22 +460,6 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
         }
       }
     }
-  }
-
-  DateTime _effectiveNightStartFor(DateTime date, ConfigProvider config) {
-    final hasFridaySaturdayOverride = config.fridaySaturdayNightStartHour != null &&
-        config.fridaySaturdayNightStartMinute != null;
-    final useFridaySaturdayOverride = hasFridaySaturdayOverride &&
-        (date.weekday == DateTime.friday || date.weekday == DateTime.saturday);
-
-    final hour = useFridaySaturdayOverride
-        ? config.fridaySaturdayNightStartHour!
-        : config.nightStartHour;
-    final minute = useFridaySaturdayOverride
-        ? config.fridaySaturdayNightStartMinute!
-        : config.nightStartMinute;
-
-    return DateTime(date.year, date.month, date.day, hour, minute);
   }
 
   Future<void> _enableWakelock() async {
@@ -1386,7 +1352,14 @@ class _QuickNavigationMenu extends StatelessWidget {
     }
   }
 
-  Future<void> _showPhotoOrderPicker(BuildContext context) async {
+  IconData _photoOrderIcon(String order) => switch (order) {
+        'exif' => Icons.photo_camera,
+        'creation' => Icons.add,
+        'modification' => Icons.update,
+        _ => Icons.shuffle,
+      };
+
+  Future<void> _showPhotoOrderPicker(BuildContext context, String currentOrder) async {
     final l10n = AppLocalizations.of(context)!;
     await showDialog<void>(
       context: context,
@@ -1409,9 +1382,14 @@ class _QuickNavigationMenu extends StatelessWidget {
                     Expanded(
                       child: Text(
                         _photoOrderLabel(l10n, entry.$2),
-                        style: const TextStyle(fontSize: 18),
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: currentOrder == entry.$2 ? FontWeight.bold : FontWeight.normal,
+                        ),
                       ),
                     ),
+                    if (currentOrder == entry.$2)
+                      Icon(Icons.check, color: Theme.of(pickerContext).colorScheme.primary),
                   ],
                 ),
               ),
@@ -1476,11 +1454,11 @@ class _QuickNavigationMenu extends StatelessWidget {
               children: [
                 Expanded(
                   child: _QuickNavButton(
-                    icon: Icons.shuffle,
+                    icon: _photoOrderIcon(config.photoOrder),
                     label: l10n.quickNavPhotoOrder,
                     subtitle: _photoOrderLabel(l10n, config.photoOrder),
                     backgroundColor: buttonColor,
-                    onPressed: () => _showPhotoOrderPicker(context),
+                    onPressed: () => _showPhotoOrderPicker(context, config.photoOrder),
                   ),
                 ),
                 const SizedBox(width: 12),

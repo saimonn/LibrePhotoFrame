@@ -1,6 +1,75 @@
 import 'dart:async';
 import '../../domain/interfaces/display_controller.dart';
 
+/// Resolved state of the day/night display schedule at a given instant.
+class DisplayWindow {
+  const DisplayWindow({
+    required this.isNight,
+    required this.nextTransition,
+  });
+
+  final bool isNight;
+  final DateTime nextTransition;
+}
+
+/// Resolves whether [now] falls in the night period and when the next
+/// day/night transition occurs.
+///
+/// Times are interpreted in the device's local timezone, including DST, and
+/// the returned [DisplayWindow.nextTransition] is always in the future.
+DisplayWindow resolveDisplayWindow({
+  required DateTime now,
+  required int dayStartHour,
+  required int dayStartMinute,
+  required int nightStartHour,
+  required int nightStartMinute,
+  int? fridaySaturdayNightStartHour,
+  int? fridaySaturdayNightStartMinute,
+}) {
+  DateTime at(DateTime date, int hour, int minute) =>
+      DateTime(date.year, date.month, date.day, hour, minute);
+  DateTime nextCalendarDay(DateTime date) =>
+      DateTime(date.year, date.month, date.day + 1);
+  DateTime previousCalendarDay(DateTime date) =>
+      DateTime(date.year, date.month, date.day - 1);
+
+  DateTime nightStartFor(DateTime date) {
+    final useOverride = fridaySaturdayNightStartHour != null &&
+        fridaySaturdayNightStartMinute != null &&
+        (date.weekday == DateTime.friday || date.weekday == DateTime.saturday);
+    return at(
+      date,
+      useOverride ? fridaySaturdayNightStartHour : nightStartHour,
+      useOverride ? fridaySaturdayNightStartMinute : nightStartMinute,
+    );
+  }
+
+  DateTime endOfNightFrom(DateTime nightDate) {
+    final start = nightStartFor(nightDate);
+    final sameDayEnd = at(nightDate, dayStartHour, dayStartMinute);
+    return sameDayEnd.isAfter(start)
+        ? sameDayEnd
+        : at(nextCalendarDay(nightDate), dayStartHour, dayStartMinute);
+  }
+
+  final today = DateTime(now.year, now.month, now.day);
+  for (final date in [today, previousCalendarDay(today)]) {
+    final start = nightStartFor(date);
+    final end = endOfNightFrom(date);
+    if (!now.isBefore(start) && now.isBefore(end)) {
+      return DisplayWindow(isNight: true, nextTransition: end);
+    }
+  }
+
+  final tomorrow = nextCalendarDay(today);
+  final nightStarts = [nightStartFor(today), nightStartFor(tomorrow)]..sort();
+  final nextNight = nightStarts.firstWhere(
+    (candidate) => candidate.isAfter(now),
+    orElse: () => at(tomorrow, dayStartHour, dayStartMinute),
+  );
+  return DisplayWindow(isNight: false, nextTransition: nextNight);
+}
+
 /// Configuration for a scheduled display period.
 class DisplaySchedule {
   /// Start time (hour:minute) when this mode should activate.
