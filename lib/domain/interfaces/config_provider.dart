@@ -186,15 +186,22 @@ abstract class ConfigProvider extends ChangeNotifier {
   String get calendarColor; // Calendar text color
   set calendarColor(String value);
 
-  // Overlay safe area (passe-partout) in physical pixels
-  int get overlayInsetLeft;
-  set overlayInsetLeft(int value);
-  int get overlayInsetTop;
-  set overlayInsetTop(int value);
-  int get overlayInsetRight;
-  set overlayInsetRight(int value);
-  int get overlayInsetBottom;
-  set overlayInsetBottom(int value);
+  // Overlay safe area (passe-partout) in millimeters
+  // Values are relative to the tablet's native display edges, independent of rotation.
+  String get overlaySafeAreaMode; // 'edges' or 'window'
+  set overlaySafeAreaMode(String value);
+  int get overlayInsetLeftMm;
+  set overlayInsetLeftMm(int value);
+  int get overlayInsetTopMm;
+  set overlayInsetTopMm(int value);
+  int get overlayInsetRightMm;
+  set overlayInsetRightMm(int value);
+  int get overlayInsetBottomMm;
+  set overlayInsetBottomMm(int value);
+  int get overlayWindowWidthMm;
+  set overlayWindowWidthMm(int value);
+  int get overlayWindowHeightMm;
+  set overlayWindowHeightMm(int value);
   bool get overlaySafeAreaAppliesToPhoto;
   set overlaySafeAreaAppliesToPhoto(bool value);
   bool get overlaySafeAreaDebug;

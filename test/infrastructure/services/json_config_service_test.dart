@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:libre_photo_frame/infrastructure/services/display_rotation_service.dart';
 import 'package:libre_photo_frame/infrastructure/services/json_config_service.dart';
 
 void main() {
@@ -17,8 +18,11 @@ void main() {
     await tempDir.delete(recursive: true);
   });
 
-  JsonConfigService createService() {
+  JsonConfigService createService({
+    Future<DisplayMetrics?> Function()? displayMetricsProvider,
+  }) {
     return JsonConfigService(
+      displayMetricsProvider: displayMetricsProvider,
       defaultConfigLoader: () async => json.encode({
         'slide_duration_seconds': 600,
         'transition_duration_ms': 2000,
@@ -230,6 +234,83 @@ void main() {
       expect(service.showCalendarEvents, true);
       expect(service.calendarPosition, 'bottomLeft');
       expect(service.calendarSize, 'large');
+    });
+  });
+
+  group('overlay safe area metric migration', () {
+    test('converts legacy pixel insets to millimeters once and persists them', () async {
+      await configDirectory().create(recursive: true);
+      await configFile().writeAsString(json.encode({
+        'overlay_inset_left': 50,
+        'overlay_inset_top': 190,
+        'overlay_inset_right': 50,
+      }));
+
+      final service = createService(
+        displayMetricsProvider: () async => const DisplayMetrics(
+          xdpi: 225.78,
+          ydpi: 225.78,
+          density: 1.5,
+          widthPx: 1920,
+          heightPx: 1200,
+          rotationDegrees: 90,
+        ),
+      );
+
+      await service.load();
+
+      expect(service.overlaySafeAreaMode, 'edges');
+      expect(service.overlayInsetLeftMm, 6);
+      expect(service.overlayInsetTopMm, 21);
+      expect(service.overlayInsetRightMm, 6);
+      expect(service.overlayInsetBottomMm, 0);
+      expect(service.overlayWindowWidthMm, 130);
+      expect(service.overlayWindowHeightMm, 180);
+
+      final decoded = json.decode(await configFile().readAsString()) as Map<String, dynamic>;
+      expect(decoded.containsKey('overlay_inset_left'), false);
+      expect(decoded['overlay_inset_left_mm'], 6);
+      expect(decoded['overlay_safe_area_metric_migrated'], true);
+      expect(decoded['overlay_window_width_mm'], 130);
+      expect(decoded['overlay_window_height_mm'], 180);
+
+      final reloaded = createService(
+        displayMetricsProvider: () async => const DisplayMetrics(
+          xdpi: 100,
+          ydpi: 100,
+          density: 1.0,
+          widthPx: 100,
+          heightPx: 100,
+          rotationDegrees: 0,
+        ),
+      );
+      await reloaded.load();
+      expect(reloaded.overlayInsetLeftMm, 6);
+      expect(reloaded.overlayInsetTopMm, 21);
+    });
+
+    test('uses native dpi axes when converting legacy pixels after rotation', () async {
+      await configDirectory().create(recursive: true);
+      await configFile().writeAsString(json.encode({
+        'overlay_inset_left': 100,
+        'overlay_inset_top': 100,
+      }));
+
+      final service = createService(
+        displayMetricsProvider: () async => const DisplayMetrics(
+          xdpi: 200,
+          ydpi: 100,
+          density: 1.5,
+          widthPx: 1920,
+          heightPx: 1200,
+          rotationDegrees: 90,
+        ),
+      );
+
+      await service.load();
+
+      expect(service.overlayInsetLeftMm, 13);
+      expect(service.overlayInsetTopMm, 25);
     });
   });
 }

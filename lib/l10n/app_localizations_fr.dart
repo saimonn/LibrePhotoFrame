@@ -712,20 +712,39 @@ class AppLocalizationsFr extends AppLocalizations {
   String get sectionOverlaySafeArea => 'Zone sûre de l\'affichage';
 
   @override
-  String get overlayInsetLeft => 'Marge gauche (px)';
+  String get overlaySafeAreaMode => 'Mode de zone sûre';
 
   @override
-  String get overlayInsetTop => 'Marge haute (px)';
+  String get overlaySafeAreaModeEdges => 'Marges par bord';
 
   @override
-  String get overlayInsetRight => 'Marge droite (px)';
+  String get overlaySafeAreaModeWindow => 'Fenêtre centrée';
 
   @override
-  String get overlayInsetBottom => 'Marge basse (px)';
+  String get overlayInsetLeft => 'Marge gauche (mm)';
+
+  @override
+  String get overlayInsetTop => 'Marge haute (mm)';
+
+  @override
+  String get overlayInsetRight => 'Marge droite (mm)';
+
+  @override
+  String get overlayInsetBottom => 'Marge basse (mm)';
 
   @override
   String get overlayInsetHint =>
-      'Pixels physiques depuis les bords natifs de l\'écran de la tablette. Garde le contenu dans un passe-partout (0 = aucun)';
+      'Millimètres depuis les bords natifs de l\'écran de la tablette. Garde le contenu dans un passe-partout (0 = aucun)';
+
+  @override
+  String get overlayWindowWidthMm => 'Largeur de la fenêtre (mm)';
+
+  @override
+  String get overlayWindowHeightMm => 'Hauteur de la fenêtre (mm)';
+
+  @override
+  String get overlayWindowHint =>
+      'Taille de la fenêtre centrée en millimètres, mesurée le long des bords natifs de l\'écran (0 = plein écran)';
 
   @override
   String get overlaySafeAreaDebug => 'Afficher la bordure de zone sûre';

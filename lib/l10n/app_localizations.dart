@@ -1344,35 +1344,71 @@ abstract class AppLocalizations {
   /// **'Display safe area'**
   String get sectionOverlaySafeArea;
 
+  /// No description provided for @overlaySafeAreaMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe area mode'**
+  String get overlaySafeAreaMode;
+
+  /// No description provided for @overlaySafeAreaModeEdges.
+  ///
+  /// In en, this message translates to:
+  /// **'Edge margins'**
+  String get overlaySafeAreaModeEdges;
+
+  /// No description provided for @overlaySafeAreaModeWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Centered window'**
+  String get overlaySafeAreaModeWindow;
+
   /// No description provided for @overlayInsetLeft.
   ///
   /// In en, this message translates to:
-  /// **'Left inset (px)'**
+  /// **'Left inset (mm)'**
   String get overlayInsetLeft;
 
   /// No description provided for @overlayInsetTop.
   ///
   /// In en, this message translates to:
-  /// **'Top inset (px)'**
+  /// **'Top inset (mm)'**
   String get overlayInsetTop;
 
   /// No description provided for @overlayInsetRight.
   ///
   /// In en, this message translates to:
-  /// **'Right inset (px)'**
+  /// **'Right inset (mm)'**
   String get overlayInsetRight;
 
   /// No description provided for @overlayInsetBottom.
   ///
   /// In en, this message translates to:
-  /// **'Bottom inset (px)'**
+  /// **'Bottom inset (mm)'**
   String get overlayInsetBottom;
 
   /// No description provided for @overlayInsetHint.
   ///
   /// In en, this message translates to:
-  /// **'Physical pixels from the tablet\'s native display edges. Keeps content inside a passe-partout (0 = none)'**
+  /// **'Millimeters from the tablet\'s native display edges. Keeps content inside a passe-partout (0 = none)'**
   String get overlayInsetHint;
+
+  /// No description provided for @overlayWindowWidthMm.
+  ///
+  /// In en, this message translates to:
+  /// **'Window width (mm)'**
+  String get overlayWindowWidthMm;
+
+  /// No description provided for @overlayWindowHeightMm.
+  ///
+  /// In en, this message translates to:
+  /// **'Window height (mm)'**
+  String get overlayWindowHeightMm;
+
+  /// No description provided for @overlayWindowHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Centered window size in millimeters, measured along the tablet\'s native display edges (0 = full screen)'**
+  String get overlayWindowHint;
 
   /// No description provided for @overlaySafeAreaDebug.
   ///

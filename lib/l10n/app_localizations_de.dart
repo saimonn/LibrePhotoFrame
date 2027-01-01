@@ -709,20 +709,39 @@ class AppLocalizationsDe extends AppLocalizations {
   String get sectionOverlaySafeArea => 'Display-Sicherheitsbereich';
 
   @override
-  String get overlayInsetLeft => 'Linker Abstand (px)';
+  String get overlaySafeAreaMode => 'Sicherheitsbereich-Modus';
 
   @override
-  String get overlayInsetTop => 'Oberer Abstand (px)';
+  String get overlaySafeAreaModeEdges => 'Randabstände';
 
   @override
-  String get overlayInsetRight => 'Rechter Abstand (px)';
+  String get overlaySafeAreaModeWindow => 'Zentriertes Fenster';
 
   @override
-  String get overlayInsetBottom => 'Unterer Abstand (px)';
+  String get overlayInsetLeft => 'Linker Abstand (mm)';
+
+  @override
+  String get overlayInsetTop => 'Oberer Abstand (mm)';
+
+  @override
+  String get overlayInsetRight => 'Rechter Abstand (mm)';
+
+  @override
+  String get overlayInsetBottom => 'Unterer Abstand (mm)';
 
   @override
   String get overlayInsetHint =>
-      'Physische Pixel ab den nativen Displaykanten des Tablets. Hält Inhalte innerhalb eines Passepartouts (0 = keiner)';
+      'Millimeter ab den nativen Displaykanten des Tablets. Hält Inhalte innerhalb eines Passepartouts (0 = keiner)';
+
+  @override
+  String get overlayWindowWidthMm => 'Fensterbreite (mm)';
+
+  @override
+  String get overlayWindowHeightMm => 'Fensterhöhe (mm)';
+
+  @override
+  String get overlayWindowHint =>
+      'Zentrierte Fenstergröße in Millimetern, gemessen an den nativen Displaykanten des Tablets (0 = Vollbild)';
 
   @override
   String get overlaySafeAreaDebug => 'Sicherheitsbereich-Rahmen anzeigen';

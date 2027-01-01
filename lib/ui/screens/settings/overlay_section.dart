@@ -45,16 +45,22 @@ class OverlaySection extends StatelessWidget {
   final ValueChanged<bool> onCalendarUseEnhancedContrastChanged;
   final ValueChanged<String> onCalendarColorChanged;
 
-  final int overlayInsetLeft;
-  final int overlayInsetTop;
-  final int overlayInsetRight;
-  final int overlayInsetBottom;
+  final String overlaySafeAreaMode;
+  final int overlayInsetLeftMm;
+  final int overlayInsetTopMm;
+  final int overlayInsetRightMm;
+  final int overlayInsetBottomMm;
+  final int overlayWindowWidthMm;
+  final int overlayWindowHeightMm;
   final bool overlaySafeAreaAppliesToPhoto;
   final bool overlaySafeAreaDebug;
-  final ValueChanged<int> onOverlayInsetLeftChanged;
-  final ValueChanged<int> onOverlayInsetTopChanged;
-  final ValueChanged<int> onOverlayInsetRightChanged;
-  final ValueChanged<int> onOverlayInsetBottomChanged;
+  final ValueChanged<String> onOverlaySafeAreaModeChanged;
+  final ValueChanged<int> onOverlayInsetLeftMmChanged;
+  final ValueChanged<int> onOverlayInsetTopMmChanged;
+  final ValueChanged<int> onOverlayInsetRightMmChanged;
+  final ValueChanged<int> onOverlayInsetBottomMmChanged;
+  final ValueChanged<int> onOverlayWindowWidthMmChanged;
+  final ValueChanged<int> onOverlayWindowHeightMmChanged;
   final ValueChanged<bool> onOverlaySafeAreaAppliesToPhotoChanged;
   final ValueChanged<bool> onOverlaySafeAreaDebugChanged;
 
@@ -103,16 +109,22 @@ class OverlaySection extends StatelessWidget {
     required this.onCalendarSizeChanged,
     required this.onCalendarUseEnhancedContrastChanged,
     required this.onCalendarColorChanged,
-    required this.overlayInsetLeft,
-    required this.overlayInsetTop,
-    required this.overlayInsetRight,
-    required this.overlayInsetBottom,
+    required this.overlaySafeAreaMode,
+    required this.overlayInsetLeftMm,
+    required this.overlayInsetTopMm,
+    required this.overlayInsetRightMm,
+    required this.overlayInsetBottomMm,
+    required this.overlayWindowWidthMm,
+    required this.overlayWindowHeightMm,
     required this.overlaySafeAreaAppliesToPhoto,
     required this.overlaySafeAreaDebug,
-    required this.onOverlayInsetLeftChanged,
-    required this.onOverlayInsetTopChanged,
-    required this.onOverlayInsetRightChanged,
-    required this.onOverlayInsetBottomChanged,
+    required this.onOverlaySafeAreaModeChanged,
+    required this.onOverlayInsetLeftMmChanged,
+    required this.onOverlayInsetTopMmChanged,
+    required this.onOverlayInsetRightMmChanged,
+    required this.onOverlayInsetBottomMmChanged,
+    required this.onOverlayWindowWidthMmChanged,
+    required this.onOverlayWindowHeightMmChanged,
     required this.onOverlaySafeAreaAppliesToPhotoChanged,
     required this.onOverlaySafeAreaDebugChanged,
     required this.buildSizeSelector,
@@ -237,16 +249,55 @@ class OverlaySection extends StatelessWidget {
 
         // === OVERLAY SAFE AREA ===
         _buildSectionHeader(context, l10n.sectionOverlaySafeArea),
+        const SizedBox(height: 8),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: SegmentedButton<String>(
+            segments: [
+              ButtonSegment(
+                value: 'edges',
+                label: Text(l10n.overlaySafeAreaModeEdges),
+              ),
+              ButtonSegment(
+                value: 'window',
+                label: Text(l10n.overlaySafeAreaModeWindow),
+              ),
+            ],
+            selected: {overlaySafeAreaMode},
+            onSelectionChanged: (selection) =>
+                onOverlaySafeAreaModeChanged(selection.first),
+          ),
+        ),
         const SizedBox(height: 4),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text(l10n.overlayInsetHint, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+          child: Text(
+            overlaySafeAreaMode == 'window'
+                ? l10n.overlayWindowHint
+                : l10n.overlayInsetHint,
+            style: const TextStyle(fontSize: 12, color: Colors.grey),
+          ),
         ),
         const SizedBox(height: 8),
-        _buildInsetField(context, l10n.overlayInsetLeft, overlayInsetLeft, onOverlayInsetLeftChanged),
-        _buildInsetField(context, l10n.overlayInsetTop, overlayInsetTop, onOverlayInsetTopChanged),
-        _buildInsetField(context, l10n.overlayInsetRight, overlayInsetRight, onOverlayInsetRightChanged),
-        _buildInsetField(context, l10n.overlayInsetBottom, overlayInsetBottom, onOverlayInsetBottomChanged),
+        if (overlaySafeAreaMode == 'window') ...[
+          _buildInsetField(
+            context,
+            l10n.overlayWindowWidthMm,
+            overlayWindowWidthMm,
+            onOverlayWindowWidthMmChanged,
+          ),
+          _buildInsetField(
+            context,
+            l10n.overlayWindowHeightMm,
+            overlayWindowHeightMm,
+            onOverlayWindowHeightMmChanged,
+          ),
+        ] else ...[
+          _buildInsetField(context, l10n.overlayInsetLeft, overlayInsetLeftMm, onOverlayInsetLeftMmChanged),
+          _buildInsetField(context, l10n.overlayInsetTop, overlayInsetTopMm, onOverlayInsetTopMmChanged),
+          _buildInsetField(context, l10n.overlayInsetRight, overlayInsetRightMm, onOverlayInsetRightMmChanged),
+          _buildInsetField(context, l10n.overlayInsetBottom, overlayInsetBottomMm, onOverlayInsetBottomMmChanged),
+        ],
         SwitchListTile(
           title: Text(l10n.overlaySafeAreaAppliesToPhoto),
           subtitle: Text(l10n.overlaySafeAreaAppliesToPhotoSubtitle),
@@ -354,7 +405,7 @@ class OverlaySection extends StatelessWidget {
           key: ValueKey(label),
           initialValue: value.toString(),
           keyboardType: TextInputType.number,
-          decoration: const InputDecoration(isDense: true, suffixText: 'px'),
+          decoration: const InputDecoration(isDense: true, suffixText: 'mm'),
           onChanged: (v) {
             final n = int.tryParse(v.trim());
             if (n != null && n >= 0) onChanged(n);

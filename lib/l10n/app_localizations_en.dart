@@ -706,20 +706,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionOverlaySafeArea => 'Display safe area';
 
   @override
-  String get overlayInsetLeft => 'Left inset (px)';
+  String get overlaySafeAreaMode => 'Safe area mode';
 
   @override
-  String get overlayInsetTop => 'Top inset (px)';
+  String get overlaySafeAreaModeEdges => 'Edge margins';
 
   @override
-  String get overlayInsetRight => 'Right inset (px)';
+  String get overlaySafeAreaModeWindow => 'Centered window';
 
   @override
-  String get overlayInsetBottom => 'Bottom inset (px)';
+  String get overlayInsetLeft => 'Left inset (mm)';
+
+  @override
+  String get overlayInsetTop => 'Top inset (mm)';
+
+  @override
+  String get overlayInsetRight => 'Right inset (mm)';
+
+  @override
+  String get overlayInsetBottom => 'Bottom inset (mm)';
 
   @override
   String get overlayInsetHint =>
-      'Physical pixels from the tablet\'s native display edges. Keeps content inside a passe-partout (0 = none)';
+      'Millimeters from the tablet\'s native display edges. Keeps content inside a passe-partout (0 = none)';
+
+  @override
+  String get overlayWindowWidthMm => 'Window width (mm)';
+
+  @override
+  String get overlayWindowHeightMm => 'Window height (mm)';
+
+  @override
+  String get overlayWindowHint =>
+      'Centered window size in millimeters, measured along the tablet\'s native display edges (0 = full screen)';
 
   @override
   String get overlaySafeAreaDebug => 'Show safe area border';

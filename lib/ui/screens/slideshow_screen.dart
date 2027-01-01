@@ -103,6 +103,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
   // Screen size for optimized image loading
   Size? _screenSize;
   int _displayRotation = 0;
+  DisplayMetrics? _displayMetrics;
 
   // Display schedule
   StreamSubscription? _scheduleSubscription;
@@ -161,7 +162,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
       _initCalendarEvents();
       _requestMediaLocationIfNeeded();
       _showStartupConfigNoticeIfNeeded();
-      unawaited(_refreshDisplayRotation());
+      unawaited(_refreshDisplayInfo());
       // Schedule init is now handled reactively in build() via _updateDisplaySchedule()
     });
   }
@@ -234,7 +235,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
 
         // A sync may have added or moved calendar events while suspended.
         unawaited(_refreshCalendarEvents());
-        unawaited(_refreshDisplayRotation());
+        unawaited(_refreshDisplayInfo());
 
         // Resume slideshow if it was paused
         _resumeSlideshow();
@@ -249,13 +250,19 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
   @override
   void didChangeMetrics() {
     super.didChangeMetrics();
-    unawaited(_refreshDisplayRotation());
+    unawaited(_refreshDisplayInfo());
   }
 
-  Future<void> _refreshDisplayRotation() async {
-    final rotation = await DisplayRotationService.currentRotation();
-    if (!mounted || rotation == _displayRotation) return;
-    setState(() => _displayRotation = rotation);
+  Future<void> _refreshDisplayInfo() async {
+    final metrics = await DisplayRotationService.currentDisplayMetrics();
+    final rotation = metrics?.rotationDegrees ??
+        await DisplayRotationService.currentRotation();
+    if (!mounted) return;
+    if (rotation == _displayRotation && metrics == _displayMetrics) return;
+    setState(() {
+      _displayRotation = rotation;
+      _displayMetrics = metrics;
+    });
   }
   
   /// Pause slideshow when app goes to background
@@ -570,7 +577,7 @@ class _SlideshowScreenState extends State<SlideshowScreen> with TickerProviderSt
       // Re-apply configured screen orientation
       final config = context.read<ConfigProvider>();
       SystemChrome.setPreferredOrientations(_getDeviceOrientations(config.screenOrientation));
-      unawaited(_refreshDisplayRotation());
+      unawaited(_refreshDisplayInfo());
       
       // Pick up photos that arrived in the folder while settings were open
       unawaited(context.read<PhotoService>().refreshPhotos());
@@ -900,7 +907,7 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
     );
   }
 
-  /// Overlays constrained to the configured safe area (physical px insets).
+  /// Overlays constrained to the configured safe area (metric insets).
   List<Widget> _buildOverlayLayer(ConfigProvider config, EdgeInsets padding) {
     final hasInsets = padding != EdgeInsets.zero;
     final showDebug = config.overlaySafeAreaDebug;
@@ -1092,11 +1099,20 @@ Future<PhotoEntry?> _findPartner(PhotoEntry photo, int myTransitionId) async {
     }
 
     final safeAreaPadding = OverlaySafeAreaInsets(
-      left: config.overlayInsetLeft,
-      top: config.overlayInsetTop,
-      right: config.overlayInsetRight,
-      bottom: config.overlayInsetBottom,
-    ).resolve(_displayRotation, devicePixelRatio);
+      mode: config.overlaySafeAreaMode,
+      leftMm: config.overlayInsetLeftMm,
+      topMm: config.overlayInsetTopMm,
+      rightMm: config.overlayInsetRightMm,
+      bottomMm: config.overlayInsetBottomMm,
+      windowWidthMm: config.overlayWindowWidthMm,
+      windowHeightMm: config.overlayWindowHeightMm,
+    ).resolve(
+      rotationDegrees: _displayRotation,
+      density: devicePixelRatio,
+      xdpi: _displayMetrics?.xdpi,
+      ydpi: _displayMetrics?.ydpi,
+      screenSize: mediaQuerySize,
+    );
     final applySafeAreaToPhoto = config.overlaySafeAreaAppliesToPhoto && safeAreaPadding != EdgeInsets.zero;
     Widget photoLayer(Widget child) =>
         applySafeAreaToPhoto ? Padding(padding: safeAreaPadding, child: child) : child;

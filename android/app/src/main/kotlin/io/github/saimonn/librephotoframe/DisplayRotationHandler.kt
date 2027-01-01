@@ -16,9 +16,33 @@ class DisplayRotationHandler(private val context: Context) {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getRotation" -> result.success(currentRotationDegrees())
+                "getDisplayMetrics" -> result.success(currentDisplayMetrics())
                 else -> result.notImplemented()
             }
         }
+    }
+
+    private fun currentDisplayMetrics(): Map<String, Any> {
+        val metrics = context.resources.displayMetrics
+        val windowManager = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val bounds = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            @Suppress("DEPRECATION")
+            windowManager.currentWindowMetrics.bounds
+        } else {
+            val size = android.graphics.Point()
+            @Suppress("DEPRECATION")
+            windowManager.defaultDisplay.getRealSize(size)
+            android.graphics.Rect(0, 0, size.x, size.y)
+        }
+
+        return mapOf(
+            "xdpi" to metrics.xdpi.toDouble(),
+            "ydpi" to metrics.ydpi.toDouble(),
+            "density" to metrics.density.toDouble(),
+            "widthPx" to bounds.width(),
+            "heightPx" to bounds.height(),
+            "rotation" to currentRotationDegrees(),
+        )
     }
 
     private fun currentRotationDegrees(): Int {

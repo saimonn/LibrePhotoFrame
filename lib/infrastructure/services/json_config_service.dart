@@ -5,7 +5,9 @@ import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../domain/interfaces/config_provider.dart';
 import '../../l10n/app_localizations.dart';
+import '../../ui/utils/overlay_safe_area.dart';
 import '../strategies/playlist_strategies.dart';
+import 'display_rotation_service.dart';
 
 enum ConfigLoadState {
   clean,
@@ -49,15 +51,19 @@ class JsonConfigService extends ConfigProvider {
   JsonConfigService({
     Future<String> Function()? defaultConfigLoader,
     Future<Directory> Function()? documentsDirectoryProvider,
+    Future<DisplayMetrics?> Function()? displayMetricsProvider,
   }) : _defaultConfigLoader =
            defaultConfigLoader ??
            (() => rootBundle.loadString('assets/config.json')),
        _documentsDirectoryProvider =
-           documentsDirectoryProvider ?? getApplicationDocumentsDirectory;
+           documentsDirectoryProvider ?? getApplicationDocumentsDirectory,
+       _displayMetricsProvider =
+           displayMetricsProvider ?? DisplayRotationService.currentDisplayMetrics;
 
   final _log = Logger('JsonConfigService');
   final Future<String> Function() _defaultConfigLoader;
   final Future<Directory> Function() _documentsDirectoryProvider;
+  final Future<DisplayMetrics?> Function() _displayMetricsProvider;
   Map<String, dynamic> _config = {};
   File? _configFile;
   ConfigLoadResult _lastLoadResult = const ConfigLoadResult.clean();
@@ -98,10 +104,74 @@ class JsonConfigService extends ConfigProvider {
         _log.info("No user config found at ${_configFile!.path}");
       }
 
+      await _migrateOverlaySafeAreaToMetric();
+
       _log.info("Config loaded successfully. Active source: $activeSourceType");
     } catch (e) {
       _log.severe("Failed to load config", e);
       rethrow;
+    }
+  }
+
+  Future<void> _migrateOverlaySafeAreaToMetric() async {
+    const legacyKeys = [
+      'overlay_inset_left',
+      'overlay_inset_top',
+      'overlay_inset_right',
+      'overlay_inset_bottom',
+    ];
+    final hasLegacyInsets = legacyKeys.any(_config.containsKey);
+    final alreadyMigrated = _config['overlay_safe_area_metric_migrated'] == true;
+
+    if (hasLegacyInsets && !alreadyMigrated) {
+      final metrics = await _displayMetricsProvider();
+      final fallbackDpi = (metrics?.density ?? 1.0) * 160.0;
+      final nativeDpi = nativePhysicalDpi(
+        xdpi: metrics?.xdpi ?? fallbackDpi,
+        ydpi: metrics?.ydpi ?? fallbackDpi,
+      );
+
+      int pxToMm(Object? value, double dpi) {
+        final px = value is num && value >= 0 ? value.toDouble() : 0.0;
+        return (px * 25.4 / dpi).round();
+      }
+
+      _config.putIfAbsent(
+        'overlay_inset_left_mm',
+        () => pxToMm(_config['overlay_inset_left'], nativeDpi.xdpi),
+      );
+      _config.putIfAbsent(
+        'overlay_inset_top_mm',
+        () => pxToMm(_config['overlay_inset_top'], nativeDpi.ydpi),
+      );
+      _config.putIfAbsent(
+        'overlay_inset_right_mm',
+        () => pxToMm(_config['overlay_inset_right'], nativeDpi.xdpi),
+      );
+      _config.putIfAbsent(
+        'overlay_inset_bottom_mm',
+        () => pxToMm(_config['overlay_inset_bottom'], nativeDpi.ydpi),
+      );
+    }
+
+    for (final key in legacyKeys) {
+      _config.remove(key);
+    }
+
+    _config.putIfAbsent('overlay_safe_area_mode', () => 'edges');
+    _config.putIfAbsent('overlay_inset_left_mm', () => 0);
+    _config.putIfAbsent('overlay_inset_top_mm', () => 0);
+    _config.putIfAbsent('overlay_inset_right_mm', () => 0);
+    _config.putIfAbsent('overlay_inset_bottom_mm', () => 0);
+    _config.putIfAbsent('overlay_window_width_mm', () => defaultOverlayWindowWidthMm);
+    _config.putIfAbsent('overlay_window_height_mm', () => defaultOverlayWindowHeightMm);
+    _config['overlay_safe_area_metric_migrated'] = true;
+
+    if (hasLegacyInsets && !alreadyMigrated && _configFile != null) {
+      await _persistCurrentConfig(
+        primaryFile: _configFile!,
+        backupFile: _backupFileFor(_configFile!),
+      );
     }
   }
 
@@ -710,37 +780,61 @@ class JsonConfigService extends ConfigProvider {
     _config['calendar_use_enhanced_contrast'] = value;
   }
 
-  int _overlayInset(String key) {
+  int _overlayMillimeters(String key, [int fallback = 0]) {
     final value = _config[key];
-    return value is int && value >= 0 ? value : 0;
+    return value is int && value >= 0 ? value : fallback;
   }
 
   @override
-  int get overlayInsetLeft => _overlayInset('overlay_inset_left');
+  String get overlaySafeAreaMode =>
+      _config['overlay_safe_area_mode'] == 'window' ? 'window' : 'edges';
   @override
-  set overlayInsetLeft(int value) {
-    _config['overlay_inset_left'] = value < 0 ? 0 : value;
+  set overlaySafeAreaMode(String value) {
+    _config['overlay_safe_area_mode'] = value == 'window' ? 'window' : 'edges';
   }
 
   @override
-  int get overlayInsetTop => _overlayInset('overlay_inset_top');
+  int get overlayInsetLeftMm => _overlayMillimeters('overlay_inset_left_mm');
   @override
-  set overlayInsetTop(int value) {
-    _config['overlay_inset_top'] = value < 0 ? 0 : value;
+  set overlayInsetLeftMm(int value) {
+    _config['overlay_inset_left_mm'] = value < 0 ? 0 : value;
   }
 
   @override
-  int get overlayInsetRight => _overlayInset('overlay_inset_right');
+  int get overlayInsetTopMm => _overlayMillimeters('overlay_inset_top_mm');
   @override
-  set overlayInsetRight(int value) {
-    _config['overlay_inset_right'] = value < 0 ? 0 : value;
+  set overlayInsetTopMm(int value) {
+    _config['overlay_inset_top_mm'] = value < 0 ? 0 : value;
   }
 
   @override
-  int get overlayInsetBottom => _overlayInset('overlay_inset_bottom');
+  int get overlayInsetRightMm => _overlayMillimeters('overlay_inset_right_mm');
   @override
-  set overlayInsetBottom(int value) {
-    _config['overlay_inset_bottom'] = value < 0 ? 0 : value;
+  set overlayInsetRightMm(int value) {
+    _config['overlay_inset_right_mm'] = value < 0 ? 0 : value;
+  }
+
+  @override
+  int get overlayInsetBottomMm => _overlayMillimeters('overlay_inset_bottom_mm');
+  @override
+  set overlayInsetBottomMm(int value) {
+    _config['overlay_inset_bottom_mm'] = value < 0 ? 0 : value;
+  }
+
+  @override
+  int get overlayWindowWidthMm =>
+      _overlayMillimeters('overlay_window_width_mm', defaultOverlayWindowWidthMm);
+  @override
+  set overlayWindowWidthMm(int value) {
+    _config['overlay_window_width_mm'] = value < 0 ? 0 : value;
+  }
+
+  @override
+  int get overlayWindowHeightMm =>
+      _overlayMillimeters('overlay_window_height_mm', defaultOverlayWindowHeightMm);
+  @override
+  set overlayWindowHeightMm(int value) {
+    _config['overlay_window_height_mm'] = value < 0 ? 0 : value;
   }
 
   @override

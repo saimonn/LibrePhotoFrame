@@ -87,21 +87,33 @@ class MockConfigProvider extends ChangeNotifier implements ConfigProvider {
 
 
   @override
-  int get overlayInsetLeft => 0;
+  String get overlaySafeAreaMode => 'edges';
   @override
-  set overlayInsetLeft(int value) {}
+  set overlaySafeAreaMode(String value) {}
   @override
-  int get overlayInsetTop => 0;
+  int get overlayInsetLeftMm => 0;
   @override
-  set overlayInsetTop(int value) {}
+  set overlayInsetLeftMm(int value) {}
   @override
-  int get overlayInsetRight => 0;
+  int get overlayInsetTopMm => 0;
   @override
-  set overlayInsetRight(int value) {}
+  set overlayInsetTopMm(int value) {}
   @override
-  int get overlayInsetBottom => 0;
+  int get overlayInsetRightMm => 0;
   @override
-  set overlayInsetBottom(int value) {}
+  set overlayInsetRightMm(int value) {}
+  @override
+  int get overlayInsetBottomMm => 0;
+  @override
+  set overlayInsetBottomMm(int value) {}
+  @override
+  int get overlayWindowWidthMm => 130;
+  @override
+  set overlayWindowWidthMm(int value) {}
+  @override
+  int get overlayWindowHeightMm => 180;
+  @override
+  set overlayWindowHeightMm(int value) {}
   @override
   bool get overlaySafeAreaAppliesToPhoto => false;
   @override
